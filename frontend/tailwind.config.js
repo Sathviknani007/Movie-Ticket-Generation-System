@@ -1,0 +1,52 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  theme: {
+    extend: {
+      colors: {
+        cx: {
+          outer: 'var(--cx-bg-outer)',
+          'outer-dark': 'var(--cx-bg-outer-dark)',
+          'blue-deep': 'var(--cx-blue-deep)',
+          'blue-primary': 'var(--cx-blue-primary)',
+          'blue-electric': 'var(--cx-blue-electric)',
+          'blue-bright': 'var(--cx-blue-bright)',
+          'blue-soft': 'var(--cx-blue-soft)',
+          app: 'var(--cx-app-bg)',
+          surface: 'var(--cx-surface-2)',
+          tertiary: 'var(--cx-surface-3)',
+          elevated: 'var(--cx-surface-elevated)',
+          text: 'var(--cx-text-primary)',
+          secondary: 'var(--cx-text-secondary)',
+          muted: 'var(--cx-text-muted)',
+          disabled: 'var(--cx-text-disabled)',
+          action: 'var(--cx-action-primary)',
+          'action-hover': 'var(--cx-action-hover)',
+          selected: 'var(--cx-selected)',
+          focus: 'var(--cx-focus)',
+          'seat-selected': 'var(--cx-seat-selected)',
+          'seat-available': 'var(--cx-seat-available)',
+          'seat-hover': 'var(--cx-seat-hover)',
+          'seat-booked': 'var(--cx-seat-booked)',
+          'seat-disabled': 'var(--cx-seat-disabled)',
+          success: 'var(--cx-success)',
+          warning: 'var(--cx-warning)',
+          error: 'var(--cx-error)',
+        },
+      },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        heading: ['Manrope', 'Inter', 'system-ui', 'sans-serif'],
+        grotesk: ['"Space Grotesk"', 'Inter', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
+      boxShadow: {
+        frame: '0 32px 90px -20px rgba(0, 0, 0, 0.85), 0 0 80px -15px rgba(21, 156, 244, 0.32)',
+        app: '0 24px 64px -16px rgba(2, 6, 14, 0.85)',
+        blueGlow: '0 0 20px rgba(21, 155, 242, 0.42)',
+        seatGlow: '0 0 12px rgba(21, 155, 242, 0.55)',
+      },
+    },
+  },
+  plugins: [],
+};
