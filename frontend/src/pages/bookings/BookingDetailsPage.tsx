@@ -72,19 +72,19 @@ export function BookingDetailsPage() {
 
   return (
     <MainLayout>
-      <div className="cinema-container max-w-3xl space-y-6 py-8">
+      <div className="cinema-container max-w-4xl space-y-6 py-6 sm:py-8">
         <div>
           <Link
             to="/bookings"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-cinema-muted hover:text-white"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-cx-secondary transition-colors hover:text-cx-text"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-3.5 w-3.5" />
             Back to My Bookings
           </Link>
         </div>
 
         {isLoading ? (
-          <Skeleton className="h-96 w-full rounded-2xl" />
+          <Skeleton className="h-96 w-full" />
         ) : error || !booking ? (
           <ErrorState
             title="Booking unavailable"
@@ -93,20 +93,22 @@ export function BookingDetailsPage() {
           />
         ) : (
           <div className="cinema-card space-y-6 p-6 sm:p-8">
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-cinema-border pb-5">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[rgba(255,255,255,0.07)] pb-5">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-cinema-elevated px-3 py-1 text-xs font-bold uppercase text-white">
+                  <span className="rounded-full border border-[rgba(70,160,245,0.35)] bg-cx-action/15 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-cx-blue-soft">
                     {booking.status}
                   </span>
-                  <span className="rounded-full border border-cinema-border px-3 py-1 text-xs text-cinema-muted">
+                  <span className="rounded-full border border-[rgba(120,170,220,0.16)] bg-cx-app px-3 py-0.5 font-mono text-[11px] text-cx-secondary">
                     Payment: {booking.paymentStatus}
                   </span>
                 </div>
-                <h1 className="mt-3 text-2xl font-extrabold text-white">{booking.movieTitle}</h1>
-                <p className="mt-1 text-xs text-cinema-muted">
+                <h1 className="mt-3 font-heading text-2xl font-bold text-cx-text">
+                  {booking.movieTitle}
+                </h1>
+                <p className="mt-1 font-mono text-xs text-cx-muted">
                   Booking ID:{' '}
-                  <span className="font-mono text-zinc-200">
+                  <span className="text-cx-secondary">
                     {booking.bookingReference || booking.id}
                   </span>{' '}
                   · Created {formatDateTime(booking.createdAt)}
@@ -114,56 +116,64 @@ export function BookingDetailsPage() {
               </div>
             </div>
 
-            <div className="grid gap-4 text-sm sm:grid-cols-2">
-              <div className="rounded-xl border border-cinema-border bg-cinema-elevated p-4">
-                <p className="text-xs uppercase tracking-wider text-cinema-muted">Venue</p>
-                <p className="mt-1 flex items-center gap-1.5 font-semibold text-white">
-                  <MapPin className="h-4 w-4 text-cinema-accent" />
+            <div className="grid gap-4 text-xs sm:grid-cols-2">
+              <div className="rounded-xl border border-[rgba(120,170,220,0.14)] bg-cx-app p-4">
+                <p className="cx-label text-[10px]">Venue</p>
+                <p className="mt-1.5 flex items-center gap-1.5 text-sm font-semibold text-cx-text">
+                  <MapPin className="h-3.5 w-3.5 text-cx-blue-electric" />
                   {booking.theatreName} · {booking.screenName}
                 </p>
                 {booking.theatreAddress && (
-                  <p className="mt-1 text-xs text-cinema-muted">{booking.theatreAddress}</p>
+                  <p className="mt-1 text-cx-secondary">{booking.theatreAddress}</p>
                 )}
               </div>
 
-              <div className="rounded-xl border border-cinema-border bg-cinema-elevated p-4">
-                <p className="text-xs uppercase tracking-wider text-cinema-muted">Schedule</p>
-                <p className="mt-1 flex items-center gap-2 font-semibold text-white">
-                  <Calendar className="h-4 w-4 text-cinema-accent" />
+              <div className="rounded-xl border border-[rgba(120,170,220,0.14)] bg-cx-app p-4">
+                <p className="cx-label text-[10px]">Schedule</p>
+                <p className="mt-1.5 flex items-center gap-2 font-mono text-sm font-semibold text-cx-text">
+                  <Calendar className="h-3.5 w-3.5 text-cx-blue-electric" />
                   {formatShowDate(booking.showDate)}
                 </p>
-                <p className="mt-1 flex items-center gap-2 text-xs text-zinc-300">
-                  <Clock className="h-3.5 w-3.5 text-cinema-accent" />
+                <p className="mt-1 flex items-center gap-2 font-mono text-xs text-cx-secondary">
+                  <Clock className="h-3.5 w-3.5 text-cx-blue-electric" />
                   {formatShowTime(booking.startTime)}
                 </p>
               </div>
             </div>
 
-            <div className="space-y-3 rounded-xl border border-cinema-border bg-cinema-elevated p-5">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-cinema-muted">
-                Seat & Price Breakdown
-              </h2>
-              <div className="space-y-2 text-sm">
+            <div className="space-y-3 rounded-xl border border-[rgba(120,170,220,0.14)] bg-cx-app p-5">
+              <h2 className="cx-label text-[10px]">Seat &amp; Price Breakdown</h2>
+              <div className="space-y-2 text-xs">
                 {booking.seats.map((seat) => (
-                  <div key={seat.seatId} className="flex justify-between text-zinc-300">
+                  <div key={seat.seatId} className="flex justify-between text-cx-secondary">
                     <span>
-                      <span className="font-mono font-semibold text-white">{seat.seatNumber}</span>{' '}
+                      <span className="font-mono font-semibold text-cx-text">
+                        {seat.seatNumber}
+                      </span>{' '}
                       ({seat.category})
                     </span>
-                    <span>{formatCurrency(seat.price, booking.currency)}</span>
+                    <span className="font-mono text-cx-text">
+                      {formatCurrency(seat.price, booking.currency)}
+                    </span>
                   </div>
                 ))}
-                <div className="flex justify-between border-t border-cinema-border pt-2 text-zinc-300">
+                <div className="flex justify-between border-t border-[rgba(255,255,255,0.06)] pt-2 text-cx-secondary">
                   <span>Convenience Fee</span>
-                  <span>{formatCurrency(booking.convenienceFee ?? 0, booking.currency)}</span>
+                  <span className="font-mono text-cx-text">
+                    {formatCurrency(booking.convenienceFee ?? 0, booking.currency)}
+                  </span>
                 </div>
-                <div className="flex justify-between text-zinc-300">
+                <div className="flex justify-between text-cx-secondary">
                   <span>Taxes</span>
-                  <span>{formatCurrency(booking.taxAmount ?? 0, booking.currency)}</span>
+                  <span className="font-mono text-cx-text">
+                    {formatCurrency(booking.taxAmount ?? 0, booking.currency)}
+                  </span>
                 </div>
-                <div className="flex justify-between border-t border-cinema-border pt-2 text-base font-bold text-white">
+                <div className="flex justify-between border-t border-[rgba(255,255,255,0.08)] pt-3 text-sm font-bold text-cx-text">
                   <span>Total</span>
-                  <span>{formatCurrency(booking.totalAmount, booking.currency)}</span>
+                  <span className="font-mono">
+                    {formatCurrency(booking.totalAmount, booking.currency)}
+                  </span>
                 </div>
               </div>
             </div>
@@ -172,7 +182,7 @@ export function BookingDetailsPage() {
               {booking.status === 'CONFIRMED' && booking.ticketId && (
                 <>
                   <Link to={`/tickets/${booking.ticketId}`} className="cinema-btn-primary">
-                    <Ticket className="h-4 w-4" />
+                    <Ticket className="h-3.5 w-3.5" />
                     View Digital Ticket
                   </Link>
                   <button
@@ -182,9 +192,9 @@ export function BookingDetailsPage() {
                     className="cinema-btn-secondary"
                   >
                     {isDownloading ? (
-                      <Spinner className="h-4 w-4" />
+                      <Spinner className="h-3.5 w-3.5" />
                     ) : (
-                      <Download className="h-4 w-4" />
+                      <Download className="h-3.5 w-3.5" />
                     )}
                     Download PDF
                   </button>
@@ -204,9 +214,9 @@ export function BookingDetailsPage() {
                 <button
                   type="button"
                   onClick={() => setCancelOpen(true)}
-                  className="cinema-btn-ghost border border-red-500/30 text-red-400 hover:bg-red-500/10"
+                  className="cinema-btn-danger"
                 >
-                  <XCircle className="h-4 w-4" />
+                  <XCircle className="h-3.5 w-3.5" />
                   Cancel Booking
                 </button>
               )}

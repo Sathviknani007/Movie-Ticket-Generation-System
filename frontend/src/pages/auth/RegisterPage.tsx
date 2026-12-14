@@ -90,15 +90,15 @@ export function RegisterPage() {
   return (
     <AuthLayout
       title="Create your account"
-      subtitle="Join CineVault to book movie tickets and manage your passes."
+      subtitle="Join Cinematix to book seats and manage your digital passes."
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         {serverError && (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200"
+            className="flex items-start gap-2.5 rounded-xl border border-[rgba(240,106,117,0.4)] bg-[rgba(240,106,117,0.1)] p-3 text-xs text-cx-text"
           >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-cx-error" />
             <span>{serverError}</span>
           </div>
         )}
@@ -106,92 +106,90 @@ export function RegisterPage() {
         <div>
           <label
             htmlFor="register-fullName"
-            className="mb-1.5 block text-sm font-medium text-zinc-200"
+            className="mb-1.5 block text-xs font-medium text-cx-secondary"
           >
             Full name
           </label>
           <div className="relative">
-            <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+            <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cx-muted" />
             <input
               id="register-fullName"
               type="text"
               autoComplete="name"
               placeholder="Aarav Sharma"
               aria-invalid={Boolean(errors.fullName)}
-              className={`cinema-input pl-10 ${errors.fullName ? 'border-red-500/70' : ''}`}
+              className={`cinema-input pl-10 ${errors.fullName ? 'border-cx-error' : ''}`}
               {...register('fullName')}
             />
           </div>
           {errors.fullName && (
-            <p className="mt-1.5 text-xs text-red-400">{errors.fullName.message}</p>
+            <p className="mt-1.5 text-xs text-cx-error">{errors.fullName.message}</p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="register-email"
-            className="mb-1.5 block text-sm font-medium text-zinc-200"
+            className="mb-1.5 block text-xs font-medium text-cx-secondary"
           >
             Email address
           </label>
           <div className="relative">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cx-muted" />
             <input
               id="register-email"
               type="email"
               autoComplete="email"
               placeholder="you@example.com"
               aria-invalid={Boolean(errors.email)}
-              className={`cinema-input pl-10 ${errors.email ? 'border-red-500/70' : ''}`}
+              className={`cinema-input pl-10 ${errors.email ? 'border-cx-error' : ''}`}
               {...register('email')}
             />
           </div>
-          {errors.email && (
-            <p className="mt-1.5 text-xs text-red-400">{errors.email.message}</p>
-          )}
+          {errors.email && <p className="mt-1.5 text-xs text-cx-error">{errors.email.message}</p>}
         </div>
 
         <div>
           <label
             htmlFor="register-password"
-            className="mb-1.5 block text-sm font-medium text-zinc-200"
+            className="mb-1.5 block text-xs font-medium text-cx-secondary"
           >
             Password
           </label>
           <div className="relative">
-            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cx-muted" />
             <input
               id="register-password"
               type={showPassword ? 'text' : 'password'}
               autoComplete="new-password"
               placeholder="Min 8 chars, upper, lower & number"
               aria-invalid={Boolean(errors.password)}
-              className={`cinema-input pl-10 pr-11 ${errors.password ? 'border-red-500/70' : ''}`}
+              className={`cinema-input pl-10 pr-11 ${errors.password ? 'border-cx-error' : ''}`}
               {...register('password')}
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-zinc-400 transition-colors hover:text-zinc-200"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-cx-secondary transition-colors hover:text-cx-text"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
           {errors.password && (
-            <p className="mt-1.5 text-xs text-red-400">{errors.password.message}</p>
+            <p className="mt-1.5 text-xs text-cx-error">{errors.password.message}</p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="register-confirmPassword"
-            className="mb-1.5 block text-sm font-medium text-zinc-200"
+            className="mb-1.5 block text-xs font-medium text-cx-secondary"
           >
             Confirm password
           </label>
           <div className="relative">
-            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cx-muted" />
             <input
               id="register-confirmPassword"
               type={showConfirmPassword ? 'text' : 'password'}
@@ -199,7 +197,7 @@ export function RegisterPage() {
               placeholder="Re-enter your password"
               aria-invalid={Boolean(errors.confirmPassword)}
               className={`cinema-input pl-10 pr-11 ${
-                errors.confirmPassword ? 'border-red-500/70' : ''
+                errors.confirmPassword ? 'border-cx-error' : ''
               }`}
               {...register('confirmPassword')}
             />
@@ -207,7 +205,7 @@ export function RegisterPage() {
               type="button"
               onClick={() => setShowConfirmPassword((prev) => !prev)}
               aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-zinc-400 transition-colors hover:text-zinc-200"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-cx-secondary transition-colors hover:text-cx-text"
             >
               {showConfirmPassword ? (
                 <EyeOff className="h-4 w-4" />
@@ -217,11 +215,11 @@ export function RegisterPage() {
             </button>
           </div>
           {errors.confirmPassword && (
-            <p className="mt-1.5 text-xs text-red-400">{errors.confirmPassword.message}</p>
+            <p className="mt-1.5 text-xs text-cx-error">{errors.confirmPassword.message}</p>
           )}
         </div>
 
-        <button type="submit" disabled={isSubmitting} className="cinema-btn-primary mt-2 w-full">
+        <button type="submit" disabled={isSubmitting} className="cinema-btn-primary mt-2 w-full py-3">
           {isSubmitting ? (
             <>
               <Spinner className="h-4 w-4 text-white" />
@@ -232,12 +230,12 @@ export function RegisterPage() {
           )}
         </button>
 
-        <p className="pt-2 text-center text-sm text-cinema-muted">
+        <p className="border-t border-[rgba(255,255,255,0.07)] pt-4 text-center text-xs text-cx-secondary">
           Already have an account?{' '}
           <Link
             to="/login"
             state={location.state}
-            className="font-semibold text-cinema-accent transition-colors hover:text-red-400"
+            className="font-semibold text-cx-blue-soft hover:underline"
           >
             Sign in
           </Link>

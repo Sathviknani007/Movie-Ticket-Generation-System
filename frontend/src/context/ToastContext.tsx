@@ -18,17 +18,17 @@ interface ToastContextValue {
 const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 
 const VARIANT_STYLES: Record<ToastVariant, string> = {
-  success: 'border-emerald-500/40 bg-zinc-900/95 text-emerald-100',
-  error: 'border-red-500/40 bg-zinc-900/95 text-red-100',
-  warning: 'border-amber-500/40 bg-zinc-900/95 text-amber-100',
-  info: 'border-sky-500/40 bg-zinc-900/95 text-sky-100',
+  success: 'border-[rgba(54,201,143,0.4)] bg-[#0F1F26]/95 text-[#E8FBF3]',
+  error: 'border-[rgba(240,106,117,0.45)] bg-[#20121B]/95 text-[#FDECEE]',
+  warning: 'border-[rgba(243,182,77,0.45)] bg-[#1F1A12]/95 text-[#FDF3DF]',
+  info: 'border-[rgba(70,160,245,0.4)] bg-[#101C2E]/95 text-[#F4F7FC]',
 };
 
 const VARIANT_ICONS: Record<ToastVariant, React.ReactNode> = {
-  success: <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />,
-  error: <AlertCircle className="h-5 w-5 shrink-0 text-red-400" />,
-  warning: <AlertTriangle className="h-5 w-5 shrink-0 text-amber-400" />,
-  info: <Info className="h-5 w-5 shrink-0 text-sky-400" />,
+  success: <CheckCircle2 className="h-4 w-4 shrink-0 text-cx-success" />,
+  error: <AlertCircle className="h-4 w-4 shrink-0 text-cx-error" />,
+  warning: <AlertTriangle className="h-4 w-4 shrink-0 text-cx-warning" />,
+  info: <Info className="h-4 w-4 shrink-0 text-cx-blue-soft" />,
 };
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
@@ -55,26 +55,26 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       <div
         aria-live="polite"
         aria-label="Notifications"
-        className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-full max-w-sm flex-col gap-2.5 px-4 sm:px-0"
+        className="pointer-events-none fixed bottom-5 right-5 z-50 flex w-full max-w-sm flex-col gap-2.5 px-4 sm:px-0"
       >
         {toasts.map((toast) => (
           <div
             key={toast.id}
             role="status"
-            className={`pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-card backdrop-blur-md transition-all ${VARIANT_STYLES[toast.variant]}`}
+            className={`animate-cx-in pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-app backdrop-blur-md ${VARIANT_STYLES[toast.variant]}`}
           >
             {VARIANT_ICONS[toast.variant]}
             <div className="min-w-0 flex-1">
-              {toast.title && <p className="text-sm font-semibold">{toast.title}</p>}
-              <p className="text-sm text-zinc-200">{toast.message}</p>
+              {toast.title && <p className="text-xs font-semibold">{toast.title}</p>}
+              <p className="text-xs leading-relaxed opacity-95">{toast.message}</p>
             </div>
             <button
               type="button"
               onClick={() => dismissToast(toast.id)}
               aria-label="Dismiss notification"
-              className="rounded-lg p-1 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
+              className="rounded-lg p-1 text-cx-secondary transition-colors hover:text-cx-text"
             >
-              <X className="h-4 w-4" />
+              <X className="h-3.5 w-3.5" />
             </button>
           </div>
         ))}

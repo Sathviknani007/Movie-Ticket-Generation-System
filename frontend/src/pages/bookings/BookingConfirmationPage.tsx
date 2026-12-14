@@ -68,9 +68,9 @@ export function BookingConfirmationPage() {
 
   return (
     <MainLayout>
-      <div className="cinema-container max-w-3xl py-10">
+      <div className="cinema-container max-w-3xl py-8 sm:py-10">
         {isLoading ? (
-          <Skeleton className="h-[460px] w-full rounded-3xl" />
+          <Skeleton className="h-[460px] w-full" />
         ) : error || !booking ? (
           <ErrorState
             title="Unable to verify booking"
@@ -78,25 +78,29 @@ export function BookingConfirmationPage() {
             onRetry={() => void loadBooking()}
           />
         ) : booking.status !== 'CONFIRMED' ? (
-          <div className="cinema-card space-y-5 border-amber-500/35 p-8 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-500/35 bg-amber-500/10 text-amber-400">
+          <div className="cinema-card space-y-5 border-[rgba(243,182,77,0.4)] p-8 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[rgba(243,182,77,0.4)] bg-[rgba(243,182,77,0.1)] text-cx-warning">
               <AlertCircle className="h-7 w-7" />
             </div>
             <div>
-              <h1 className="text-2xl font-extrabold text-white">
+              <h1 className="font-heading text-2xl font-bold text-cx-text">
                 {booking.status === 'PENDING_PAYMENT'
                   ? 'Payment Pending Verification'
                   : `Booking Status: ${booking.status}`}
               </h1>
-              <p className="mt-2 text-sm text-cinema-muted">
+              <p className="mt-2 text-xs text-cx-secondary">
                 {booking.status === 'PENDING_PAYMENT'
                   ? 'This booking has not been confirmed by payment verification yet.'
                   : 'This booking is not in a confirmed state, so no ticket has been issued.'}
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-3">
-              <button type="button" onClick={() => void loadBooking()} className="cinema-btn-secondary">
-                <RefreshCw className="h-4 w-4" />
+              <button
+                type="button"
+                onClick={() => void loadBooking()}
+                className="cinema-btn-secondary"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
                 Refresh Status
               </button>
               {booking.status === 'PENDING_PAYMENT' && (
@@ -110,66 +114,64 @@ export function BookingConfirmationPage() {
             </div>
           </div>
         ) : (
-          <div className="cinema-card overflow-hidden border-emerald-500/30">
-            <div className="border-b border-cinema-border bg-emerald-500/10 px-6 py-8 text-center sm:px-10">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-emerald-400/30 bg-emerald-500/20 text-emerald-400">
-                <CheckCircle2 className="h-9 w-9" />
+          <div className="cinema-card overflow-hidden border-[rgba(70,160,245,0.35)]">
+            <div className="border-b border-[rgba(120,170,220,0.16)] bg-gradient-to-b from-[#133A68]/65 to-cx-surface px-6 py-8 text-center sm:px-10">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-cx-focus bg-cx-action text-white shadow-blueGlow">
+                <CheckCircle2 className="h-7 w-7" />
               </div>
-              <span className="inline-block rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-300">
+              <span className="inline-block rounded-full border border-[rgba(85,185,255,0.4)] bg-cx-action/20 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-cx-blue-soft">
                 Booking Confirmed
               </span>
-              <h1 className="mt-3 text-2xl font-extrabold text-white sm:text-3xl">
+              <h1 className="mt-3 font-heading text-2xl font-bold text-cx-text sm:text-3xl">
                 Your seats are locked in!
               </h1>
-              <p className="mt-1.5 text-sm text-zinc-300">
+              <p className="mt-1.5 font-mono text-xs text-cx-secondary">
                 Booking ID:{' '}
-                <span className="font-mono font-semibold text-white">
+                <span className="font-semibold text-cx-text">
                   {booking.bookingReference || booking.id}
                 </span>
               </p>
             </div>
 
             <div className="space-y-6 p-6 sm:p-8">
-              <div className="grid gap-4 rounded-2xl border border-cinema-border bg-cinema-elevated p-5 sm:grid-cols-2">
+              <div className="grid gap-4 rounded-xl border border-[rgba(120,170,220,0.14)] bg-cx-app p-5 sm:grid-cols-2">
                 <div>
-                  <p className="text-xs uppercase tracking-wider text-cinema-muted">Movie</p>
-                  <p className="mt-1 text-base font-bold text-white">{booking.movieTitle}</p>
+                  <p className="cx-label text-[10px]">Movie</p>
+                  <p className="mt-1 font-heading text-base font-bold text-cx-text">
+                    {booking.movieTitle}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-wider text-cinema-muted">
-                    Theatre & Screen
-                  </p>
-                  <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-white">
-                    <MapPin className="h-4 w-4 shrink-0 text-cinema-accent" />
+                  <p className="cx-label text-[10px]">Theatre &amp; Screen</p>
+                  <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-cx-text">
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-cx-blue-electric" />
                     {booking.theatreName} · {booking.screenName}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-wider text-cinema-muted">Date & Time</p>
-                  <p className="mt-1 flex items-center gap-2 text-sm font-semibold text-white">
-                    <Calendar className="h-4 w-4 text-cinema-accent" />
+                  <p className="cx-label text-[10px]">Date &amp; Time</p>
+                  <p className="mt-1 flex items-center gap-2 font-mono text-xs text-cx-text">
+                    <Calendar className="h-3.5 w-3.5 text-cx-blue-electric" />
                     {formatShowDate(booking.showDate)}
-                    <Clock className="ml-1 h-4 w-4 text-cinema-accent" />
+                    <Clock className="ml-1 h-3.5 w-3.5 text-cx-blue-electric" />
                     {formatShowTime(booking.startTime)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-wider text-cinema-muted">Seats</p>
-                  <p className="mt-1 font-mono text-sm font-bold text-white">
+                  <p className="cx-label text-[10px]">Seats</p>
+                  <p className="mt-1 font-mono text-sm font-bold text-cx-blue-soft">
                     {booking.seats.map((s) => s.seatNumber).join(', ')}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-wider text-cinema-muted">Amount Paid</p>
-                  <p className="mt-1 text-base font-extrabold text-white">
+                  <p className="cx-label text-[10px]">Amount Paid</p>
+                  <p className="mt-1 font-mono text-base font-bold text-cx-text">
                     {formatCurrency(booking.totalAmount, booking.currency)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-wider text-cinema-muted">
-                    Payment Status
-                  </p>
-                  <p className="mt-1 text-sm font-semibold text-emerald-400">
+                  <p className="cx-label text-[10px]">Payment Status</p>
+                  <p className="mt-1 font-mono text-xs font-semibold text-cx-success">
                     {booking.paymentStatus}
                   </p>
                 </div>
@@ -193,7 +195,7 @@ export function BookingConfirmationPage() {
                     >
                       {isDownloadingPdf ? (
                         <>
-                          <Spinner className="h-4 w-4" />
+                          <Spinner className="h-3.5 w-3.5" />
                           Downloading PDF...
                         </>
                       ) : (
@@ -209,7 +211,10 @@ export function BookingConfirmationPage() {
                   <ListChecks className="h-4 w-4" />
                   Go to My Bookings
                 </Link>
-                <Link to="/" className="cinema-btn-ghost border border-cinema-border w-full py-3">
+                <Link
+                  to="/"
+                  className="cinema-btn-ghost w-full border border-[rgba(120,170,220,0.16)] py-3"
+                >
                   <Home className="h-4 w-4" />
                   Return Home
                 </Link>

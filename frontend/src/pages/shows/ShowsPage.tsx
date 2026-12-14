@@ -8,7 +8,12 @@ import { extractApiError } from '../../services/api';
 import { useLocationContext } from '../../context/LocationContext';
 import type { Show, Theatre } from '../../types';
 import { DateSelector } from '../../components/show/DateSelector';
-import { formatCurrency, formatShowDate, formatShowTime, toIsoDateString } from '../../utils/format';
+import {
+  formatCurrency,
+  formatShowDate,
+  formatShowTime,
+  toIsoDateString,
+} from '../../utils/format';
 import { Skeleton } from '../../components/common/Skeleton';
 import { EmptyState, ErrorState } from '../../components/common/States';
 
@@ -54,7 +59,10 @@ export function ShowsPage() {
   }, [loadData]);
 
   const groupedShows = useMemo(() => {
-    const groups = new Map<string, { title: string; subtitle?: string; movieId: string; items: Show[] }>();
+    const groups = new Map<
+      string,
+      { title: string; subtitle?: string; posterUrl?: string; movieId: string; items: Show[] }
+    >();
     for (const show of shows) {
       const key = `${show.movieId}::${show.theatreId}`;
       const existing = groups.get(key);
@@ -64,6 +72,7 @@ export function ShowsPage() {
         groups.set(key, {
           title: show.movieTitle || 'Featured Screening',
           subtitle: show.theatreName,
+          posterUrl: show.moviePosterUrl,
           movieId: show.movieId,
           items: [show],
         });
@@ -77,14 +86,14 @@ export function ShowsPage() {
 
   return (
     <MainLayout>
-      <div className="cinema-container space-y-8 py-8">
+      <div className="cinema-container space-y-6 py-6 sm:py-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h1 className="flex items-center gap-2.5 text-3xl font-extrabold tracking-tight text-white">
-              <Ticket className="h-7 w-7 text-cinema-accent" />
+            <h1 className="flex items-center gap-2.5 font-heading text-2xl font-bold text-cx-text sm:text-3xl">
+              <Ticket className="h-6 w-6 text-cx-blue-electric" />
               {theatre ? theatre.name : 'Live Showtimes'}
             </h1>
-            <p className="mt-1 text-sm text-cinema-muted">
+            <p className="mt-1 text-xs text-cx-secondary">
               {theatre
                 ? theatre.address
                 : selectedLocation
@@ -94,7 +103,7 @@ export function ShowsPage() {
           </div>
           {!theatre && (
             <button type="button" onClick={openLocationModal} className="cinema-btn-secondary">
-              <MapPin className="h-4 w-4 text-cinema-accent" />
+              <MapPin className="h-3.5 w-3.5 text-cx-blue-electric" />
               {selectedLocation ? selectedLocation.city : 'Select City'}
             </button>
           )}
@@ -105,37 +114,49 @@ export function ShowsPage() {
         {isLoading ? (
           <div className="space-y-4">
             {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-36 w-full rounded-2xl" />
+              <Skeleton key={i} className="h-36 w-full" />
             ))}
           </div>
         ) : error ? (
           <ErrorState message={error} onRetry={() => void loadData()} />
         ) : groupedShows.length === 0 ? (
           <EmptyState
-            icon={<Calendar className="h-6 w-6" />}
+            icon={<Calendar className="h-5 w-5" />}
             title="No shows scheduled"
             description={`No shows were found for ${formatShowDate(selectedDate)}. Try another date or theatre.`}
             action={
               <Link to="/" className="cinema-btn-secondary">
-                Explore movies
+                Explore Movies
               </Link>
             }
           />
         ) : (
           <div className="space-y-4">
             {groupedShows.map((group) => (
-              <div key={`${group.movieId}-${group.subtitle}`} className="cinema-card p-5 sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cinema-border pb-3">
+              <div key={`${group.movieId}-${group.subtitle}`} className="cinema-card p-5">
+                <div className="flex items-center gap-4 border-b border-[rgba(255,255,255,0.07)] pb-4">
+                  <div className="h-16 w-11 shrink-0 overflow-hidden rounded-lg border border-[rgba(120,170,220,0.16)] bg-cx-app">
+                    {group.posterUrl ? (
+                      <img
+                        src={group.posterUrl}
+                        alt={group.title}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-cx-muted">
+                        <Film className="h-4 w-4" />
+                      </div>
+                    )}
+                  </div>
                   <div>
                     <Link
                       to={`/movies/${group.movieId}`}
-                      className="inline-flex items-center gap-2 text-lg font-bold text-white hover:text-cinema-accent"
+                      className="font-heading text-lg font-bold text-cx-text transition-colors hover:text-cx-blue-soft"
                     >
-                      <Film className="h-4 w-4 text-cinema-accent" />
                       {group.title}
                     </Link>
                     {group.subtitle && (
-                      <p className="mt-0.5 text-xs text-cinema-muted">{group.subtitle}</p>
+                      <p className="text-xs text-cx-secondary">{group.subtitle}</p>
                     )}
                   </div>
                 </div>
@@ -152,20 +173,21 @@ export function ShowsPage() {
                         type="button"
                         disabled={disabled}
                         onClick={() => navigate(`/shows/${show.id}/seats`)}
-                        className={`flex min-w-[126px] flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition-all ${
+                        className={`flex min-w-[132px] flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition-all ${
                           disabled
-                            ? 'cursor-not-allowed border-zinc-800 bg-zinc-900/60 opacity-50'
-                            : 'border-emerald-500/35 bg-cinema-elevated hover:border-cinema-accent hover:bg-cinema-accent-soft'
+                            ? 'cursor-not-allowed border-[rgba(255,255,255,0.06)] bg-cx-app/50 opacity-45'
+                            : 'border-[rgba(120,170,220,0.2)] bg-cx-app hover:border-cx-focus hover:bg-[#133A68] hover:shadow-blueGlow'
                         }`}
                       >
-                        <span className="text-sm font-bold text-white">
+                        <span className="font-mono text-sm font-semibold text-cx-text">
                           {formatShowTime(show.startTime)}
                         </span>
-                        <span className="mt-0.5 text-[11px] text-cinema-muted">
+                        <span className="mt-0.5 text-[11px] text-cx-secondary">
                           {show.screenName}
                           {show.format ? ` · ${show.format}` : ''}
+                          {show.language ? ` · ${show.language}` : ''}
                         </span>
-                        <span className="mt-1 text-[11px] font-medium text-emerald-400">
+                        <span className="mt-1 text-[11px] font-medium text-cx-blue-soft">
                           {disabled
                             ? show.status === 'CANCELLED'
                               ? 'Cancelled'

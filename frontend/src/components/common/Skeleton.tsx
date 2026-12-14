@@ -1,7 +1,7 @@
 export function Skeleton({ className = '' }: { className?: string }) {
   return (
     <div
-      className={`animate-pulse rounded-xl bg-zinc-800/75 ${className}`}
+      className={`animate-pulse rounded-xl border border-[rgba(120,170,220,0.1)] bg-[#101C2E]/90 ${className}`}
       aria-hidden="true"
     />
   );
@@ -10,11 +10,10 @@ export function Skeleton({ className = '' }: { className?: string }) {
 export function MovieCardSkeleton() {
   return (
     <div className="cinema-card overflow-hidden">
-      <Skeleton className="aspect-[2/3] w-full rounded-none" />
+      <Skeleton className="aspect-[2/3] w-full rounded-none border-0" />
       <div className="space-y-2.5 p-4">
         <Skeleton className="h-4 w-3/4" />
         <Skeleton className="h-3 w-1/2" />
-        <Skeleton className="mt-2 h-9 w-full" />
       </div>
     </div>
   );

@@ -125,14 +125,14 @@ export function MyBookingsPage() {
 
   return (
     <MainLayout>
-      <div className="cinema-container space-y-8 py-8">
+      <div className="cinema-container space-y-6 py-6 sm:py-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h1 className="flex items-center gap-2.5 text-3xl font-extrabold tracking-tight text-white">
-              <TicketIcon className="h-7 w-7 text-cinema-accent" />
+            <h1 className="flex items-center gap-2.5 font-heading text-2xl font-bold text-cx-text sm:text-3xl">
+              <TicketIcon className="h-6 w-6 text-cx-blue-electric" />
               My Bookings
             </h1>
-            <p className="mt-1 text-sm text-cinema-muted">
+            <p className="mt-1 text-xs text-cx-secondary">
               View your digital passes, download PDFs, and manage eligible cancellations.
             </p>
           </div>
@@ -142,7 +142,7 @@ export function MyBookingsPage() {
         </div>
 
         {/* Tabs */}
-        <div role="tablist" className="flex flex-wrap gap-2 border-b border-cinema-border pb-3">
+        <div role="tablist" className="flex flex-wrap gap-2 border-b border-[rgba(255,255,255,0.07)] pb-3">
           {tabs.map((tab) => {
             const active = activeTab === tab.key;
             return (
@@ -152,10 +152,10 @@ export function MyBookingsPage() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveTab(tab.key)}
-                className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
+                className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition-all ${
                   active
-                    ? 'bg-cinema-accent text-white'
-                    : 'bg-cinema-surface text-cinema-muted hover:bg-cinema-elevated hover:text-white'
+                    ? 'border-cx-focus bg-cx-action text-white shadow-blueGlow'
+                    : 'border-[rgba(120,170,220,0.16)] bg-cx-surface text-cx-secondary hover:border-[rgba(70,160,245,0.35)] hover:text-cx-text'
                 }`}
               >
                 {tab.label}
@@ -167,14 +167,14 @@ export function MyBookingsPage() {
         {isLoading ? (
           <div className="space-y-4">
             {Array.from({ length: 3 }).map((_, idx) => (
-              <Skeleton key={idx} className="h-40 w-full rounded-2xl" />
+              <Skeleton key={idx} className="h-40 w-full" />
             ))}
           </div>
         ) : error ? (
           <ErrorState message={error} onRetry={() => void loadBookings()} />
         ) : filteredBookings.length === 0 ? (
           <EmptyState
-            icon={<TicketIcon className="h-6 w-6" />}
+            icon={<TicketIcon className="h-5 w-5" />}
             title={`No ${activeTab.toLowerCase()} bookings`}
             description={
               activeTab === 'UPCOMING'
@@ -201,7 +201,7 @@ export function MyBookingsPage() {
                   className="cinema-card flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex gap-4">
-                    <div className="h-28 w-20 shrink-0 overflow-hidden rounded-xl border border-cinema-border bg-cinema-elevated">
+                    <div className="h-28 w-20 shrink-0 overflow-hidden rounded-xl border border-[rgba(120,170,220,0.18)] bg-cx-app">
                       {booking.moviePosterUrl ? (
                         <img
                           src={booking.moviePosterUrl}
@@ -209,8 +209,8 @@ export function MyBookingsPage() {
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-zinc-600">
-                          <Film className="h-6 w-6" />
+                        <div className="flex h-full w-full items-center justify-center text-cx-muted">
+                          <Film className="h-5 w-5" />
                         </div>
                       )}
                     </div>
@@ -218,49 +218,51 @@ export function MyBookingsPage() {
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
+                          className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
                             booking.status === 'CONFIRMED'
-                              ? 'bg-emerald-500/20 text-emerald-300'
+                              ? 'border-[rgba(54,201,143,0.4)] bg-[rgba(54,201,143,0.12)] text-cx-success'
                               : booking.status === 'PENDING_PAYMENT'
-                                ? 'bg-amber-500/20 text-amber-300'
-                                : 'bg-red-500/20 text-red-300'
+                                ? 'border-[rgba(243,182,77,0.4)] bg-[rgba(243,182,77,0.12)] text-cx-warning'
+                                : 'border-[rgba(240,106,117,0.4)] bg-[rgba(240,106,117,0.12)] text-cx-error'
                           }`}
                         >
                           {booking.status}
                         </span>
-                        <span className="rounded-full border border-cinema-border px-2.5 py-0.5 text-[11px] text-zinc-300">
+                        <span className="rounded-full border border-[rgba(120,170,220,0.16)] bg-cx-app px-2.5 py-0.5 font-mono text-[10px] text-cx-secondary">
                           Payment: {booking.paymentStatus}
                         </span>
                       </div>
 
-                      <h2 className="text-lg font-bold text-white">{booking.movieTitle}</h2>
+                      <h2 className="font-heading text-lg font-bold text-cx-text">
+                        {booking.movieTitle}
+                      </h2>
 
-                      <p className="flex items-center gap-1.5 text-xs text-cinema-muted">
-                        <MapPin className="h-3.5 w-3.5 text-cinema-accent" />
+                      <p className="flex items-center gap-1.5 text-xs text-cx-secondary">
+                        <MapPin className="h-3.5 w-3.5 text-cx-blue-electric" />
                         {booking.theatreName} · {booking.screenName}
                       </p>
 
-                      <p className="flex flex-wrap items-center gap-3 text-xs text-zinc-300">
+                      <p className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-cx-secondary">
                         <span className="inline-flex items-center gap-1">
-                          <Calendar className="h-3.5 w-3.5 text-cinema-accent" />
+                          <Calendar className="h-3.5 w-3.5 text-cx-blue-electric" />
                           {formatShowDate(booking.showDate)}
                         </span>
                         <span className="inline-flex items-center gap-1">
-                          <Clock className="h-3.5 w-3.5 text-cinema-accent" />
+                          <Clock className="h-3.5 w-3.5 text-cx-blue-electric" />
                           {formatShowTime(booking.startTime)}
                         </span>
-                        <span className="font-mono font-semibold text-white">
+                        <span className="font-semibold text-cx-text">
                           Seats: {booking.seats.map((s) => s.seatNumber).join(', ')}
                         </span>
                       </p>
 
-                      <p className="text-xs text-cinema-muted">
+                      <p className="font-mono text-[11px] text-cx-muted">
                         Booking ID:{' '}
-                        <span className="font-mono text-zinc-300">
+                        <span className="text-cx-secondary">
                           {booking.bookingReference || booking.id}
                         </span>{' '}
                         · Total:{' '}
-                        <strong className="text-white">
+                        <strong className="text-cx-text">
                           {formatCurrency(booking.totalAmount, booking.currency)}
                         </strong>
                       </p>
@@ -270,16 +272,16 @@ export function MyBookingsPage() {
                   <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-end">
                     <Link
                       to={`/bookings/${booking.id}`}
-                      className="cinema-btn-secondary px-3.5 py-2 text-xs"
+                      className="cinema-btn-secondary px-3.5 py-1.5 text-xs"
                     >
-                      Details
+                      View Details
                     </Link>
 
                     {isConfirmed && booking.ticketId && (
                       <>
                         <Link
                           to={`/tickets/${booking.ticketId}`}
-                          className="cinema-btn-primary px-3.5 py-2 text-xs"
+                          className="cinema-btn-primary px-3.5 py-1.5 text-xs"
                         >
                           <TicketIcon className="h-3.5 w-3.5" />
                           View Ticket
@@ -288,7 +290,7 @@ export function MyBookingsPage() {
                           type="button"
                           disabled={downloadingId === booking.id}
                           onClick={() => void handleDownloadPdf(booking)}
-                          className="cinema-btn-secondary px-3.5 py-2 text-xs"
+                          className="cinema-btn-secondary px-3.5 py-1.5 text-xs"
                         >
                           {downloadingId === booking.id ? (
                             <Spinner className="h-3.5 w-3.5" />
@@ -303,7 +305,7 @@ export function MyBookingsPage() {
                     {booking.status === 'PENDING_PAYMENT' && (
                       <Link
                         to={`/checkout?bookingId=${encodeURIComponent(booking.id)}`}
-                        className="cinema-btn-primary px-3.5 py-2 text-xs"
+                        className="cinema-btn-primary px-3.5 py-1.5 text-xs"
                       >
                         Resume Payment
                       </Link>
@@ -313,7 +315,7 @@ export function MyBookingsPage() {
                       <button
                         type="button"
                         onClick={() => setBookingToCancel(booking)}
-                        className="cinema-btn-ghost border border-red-500/30 px-3.5 py-2 text-xs text-red-400 hover:bg-red-500/10 hover:text-red-300"
+                        className="cinema-btn-danger px-3.5 py-1.5 text-xs"
                       >
                         <XCircle className="h-3.5 w-3.5" />
                         Cancel Booking
@@ -334,10 +336,10 @@ export function MyBookingsPage() {
               onClick={() => setPage((p) => Math.max(0, p - 1))}
               className="cinema-btn-secondary px-3 py-2 text-xs"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-3.5 w-3.5" />
               Previous
             </button>
-            <span className="text-xs text-cinema-muted">
+            <span className="font-mono text-xs text-cx-secondary">
               Page {page + 1} of {totalPages}
             </span>
             <button
@@ -347,12 +349,11 @@ export function MyBookingsPage() {
               className="cinema-btn-secondary px-3 py-2 text-xs"
             >
               Next
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
         )}
 
-        {/* Accessible Cancellation Modal */}
         <Modal
           isOpen={Boolean(bookingToCancel)}
           onClose={() => {
@@ -370,7 +371,7 @@ export function MyBookingsPage() {
         >
           <div className="space-y-4">
             <div>
-              <label htmlFor="cancel-reason" className="mb-1.5 block text-sm font-medium text-zinc-200">
+              <label htmlFor="cancel-reason" className="cx-label mb-2 block text-[10px]">
                 Reason for cancellation (optional)
               </label>
               <textarea
@@ -403,7 +404,7 @@ export function MyBookingsPage() {
               >
                 {isCancelling ? (
                   <>
-                    <Spinner className="h-4 w-4 text-white" />
+                    <Spinner className="h-3.5 w-3.5 text-white" />
                     Cancelling...
                   </>
                 ) : (

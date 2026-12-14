@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   ChevronDown,
-  Film,
   LogOut,
   MapPin,
   Menu,
   Search,
+  SlidersHorizontal,
   Ticket,
   User as UserIcon,
   X,
@@ -14,261 +14,313 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useLocationContext } from '../../context/LocationContext';
 import { useToast } from '../../context/ToastContext';
+import { MovieSearchBar } from '../movie/MovieSearchBar';
 
-export function Navbar() {
+export function CinematixWordmark() {
+  return (
+    <Link
+      to="/"
+      className="inline-flex items-center gap-2 font-heading text-lg font-bold tracking-tight text-cx-text transition-colors hover:text-cx-blue-soft sm:text-xl"
+    >
+      <span>Cinematix</span>
+    </Link>
+  );
+}
+
+export function Navbar({ focusSearch = false }: { focusSearch?: boolean }) {
   const { customer, isAuthenticated, logout } = useAuth();
   const { selectedLocation, openLocationModal } = useLocationContext();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(focusSearch);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+    if (focusSearch) setSearchOpen(true);
+  }, [focusSearch]);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
         setUserMenuOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
   }, []);
 
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [drawerOpen]);
+
   const handleLogout = async () => {
+    setDrawerOpen(false);
     setUserMenuOpen(false);
-    setMobileMenuOpen(false);
     await logout();
     showToast('You have been signed out.', 'info');
     navigate('/login');
   };
 
-  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-      isActive
-        ? 'bg-cinema-elevated text-white'
-        : 'text-cinema-muted hover:bg-cinema-elevated/60 hover:text-white'
-    }`;
-
   const locationLabel = selectedLocation
     ? selectedLocation.area
       ? `${selectedLocation.area}, ${selectedLocation.city}`
       : selectedLocation.city
-    : 'Select city';
+    : 'All Cities';
+
+  const drawerLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+      isActive
+        ? 'bg-cx-action text-white shadow-blueGlow'
+        : 'text-cx-secondary hover:bg-cx-tertiary hover:text-cx-text'
+    }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-cinema-border bg-cinema-bg/90 backdrop-blur-md">
-      <div className="cinema-container flex h-16 items-center justify-between gap-3">
-        {/* Left: Logo + Main Links */}
-        <div className="flex items-center gap-6">
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cinema-accent shadow-glow">
-              <Film className="h-5 w-5 text-white" />
-            </div>
-            <span className="text-lg font-extrabold tracking-tight text-white">CineVault</span>
-          </Link>
+    <>
+      <header className="relative z-30 border-b border-[rgba(255,255,255,0.07)] px-4 py-3.5 sm:px-7">
+        <div className="grid grid-cols-3 items-center gap-2">
+          {/* LEFT: Hamburger + Location Filter Chip */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={drawerOpen}
+              className="cx-icon-btn shrink-0"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
 
-          {isAuthenticated && (
-            <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
-              <NavLink to="/" end className={navLinkClass}>
-                Home
-              </NavLink>
-              <NavLink to="/theatres" className={navLinkClass}>
-                Theatres
-              </NavLink>
-              <NavLink to="/shows" className={navLinkClass}>
-                Shows
-              </NavLink>
-              <NavLink to="/bookings" className={navLinkClass}>
-                My Bookings
-              </NavLink>
-            </nav>
-          )}
-        </div>
-
-        {/* Right: Location, Search shortcut, Auth/User */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {isAuthenticated && (
-            <>
+            {isAuthenticated && (
               <button
                 type="button"
                 onClick={openLocationModal}
                 aria-label="Select city or location"
-                className="inline-flex max-w-[180px] items-center gap-1.5 rounded-xl border border-cinema-border bg-cinema-surface px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-600 hover:bg-cinema-elevated sm:text-sm"
+                className="inline-flex h-9 max-w-[175px] items-center gap-1.5 rounded-full border border-[rgba(120,170,220,0.16)] bg-cx-surface px-3 text-xs font-medium text-cx-secondary transition-colors hover:border-[rgba(70,160,245,0.35)] hover:text-cx-text"
               >
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-cinema-accent" />
+                <SlidersHorizontal className="hidden h-3.5 w-3.5 shrink-0 text-cx-blue-soft sm:inline" />
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-cx-blue-electric sm:hidden" />
                 <span className="truncate">{locationLabel}</span>
-                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
               </button>
+            )}
+          </div>
 
-              <button
-                type="button"
-                onClick={() => navigate('/?focusSearch=1')}
-                aria-label="Search movies"
-                className="hidden rounded-xl border border-cinema-border bg-cinema-surface p-2 text-zinc-300 transition-colors hover:border-zinc-600 hover:text-white sm:inline-flex"
-              >
-                <Search className="h-4 w-4" />
-              </button>
-            </>
-          )}
+          {/* CENTRE: Cinematix Brand */}
+          <div className="flex justify-center">
+            <CinematixWordmark />
+          </div>
 
-          {isAuthenticated && customer ? (
-            <div className="relative hidden md:block" ref={userMenuRef}>
-              <button
-                type="button"
-                onClick={() => setUserMenuOpen((prev) => !prev)}
-                aria-expanded={userMenuOpen}
-                aria-haspopup="menu"
-                className="inline-flex items-center gap-2 rounded-xl border border-cinema-border bg-cinema-surface px-3 py-1.5 text-sm font-medium text-white transition-colors hover:border-zinc-600 hover:bg-cinema-elevated"
-              >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-cinema-accent/20 text-xs font-bold text-cinema-accent">
-                  {customer.fullName.charAt(0).toUpperCase()}
-                </span>
-                <span className="max-w-[120px] truncate">{customer.fullName}</span>
-                <ChevronDown className="h-3.5 w-3.5 text-zinc-400" />
-              </button>
-
-              {userMenuOpen && (
-                <div
-                  role="menu"
-                  className="absolute right-0 mt-2 w-56 rounded-2xl border border-cinema-border bg-cinema-surface p-1.5 shadow-card"
+          {/* RIGHT: My Tickets Shortcut, Search Toggle, Profile */}
+          <div className="flex items-center justify-end gap-2">
+            {isAuthenticated ? (
+              <>
+                <Link
+                  to="/bookings"
+                  aria-label="My Bookings and Tickets"
+                  title="My Bookings & Tickets"
+                  className="cx-icon-btn hidden sm:inline-flex"
                 >
-                  <div className="border-b border-cinema-border px-3 py-2">
-                    <p className="truncate text-sm font-semibold text-white">{customer.fullName}</p>
-                    <p className="truncate text-xs text-cinema-muted">{customer.email}</p>
-                  </div>
-                  <Link
-                    to="/bookings"
-                    role="menuitem"
-                    onClick={() => setUserMenuOpen(false)}
-                    className="mt-1 flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-zinc-200 transition-colors hover:bg-cinema-elevated"
-                  >
-                    <Ticket className="h-4 w-4 text-cinema-accent" />
-                    My Bookings
-                  </Link>
-                  <Link
-                    to="/profile"
-                    role="menuitem"
-                    onClick={() => setUserMenuOpen(false)}
-                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-zinc-200 transition-colors hover:bg-cinema-elevated"
-                  >
-                    <UserIcon className="h-4 w-4 text-zinc-400" />
-                    Profile Settings
-                  </Link>
+                  <Ticket className="h-4 w-4" />
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen((prev) => !prev)}
+                  aria-label="Search movies"
+                  aria-expanded={searchOpen}
+                  className={`cx-icon-btn ${
+                    searchOpen ? 'border-[rgba(70,160,245,0.45)] text-cx-blue-soft' : ''
+                  }`}
+                >
+                  <Search className="h-4 w-4" />
+                </button>
+
+                <div className="relative" ref={userMenuRef}>
                   <button
                     type="button"
-                    role="menuitem"
-                    onClick={() => void handleLogout()}
-                    className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-red-400 transition-colors hover:bg-red-500/10"
+                    onClick={() => setUserMenuOpen((prev) => !prev)}
+                    aria-expanded={userMenuOpen}
+                    aria-haspopup="menu"
+                    aria-label="Profile menu"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[rgba(120,170,220,0.16)] bg-cx-surface pl-1.5 pr-2.5 text-xs font-medium text-cx-text transition-colors hover:border-[rgba(70,160,245,0.35)]"
                   >
-                    <LogOut className="h-4 w-4" />
-                    Sign out
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-cx-action/25 text-xs font-bold text-cx-blue-soft">
+                      {customer?.fullName?.charAt(0).toUpperCase() || <UserIcon className="h-3.5 w-3.5" />}
+                    </span>
+                    <ChevronDown className="h-3.5 w-3.5 text-cx-muted" />
+                  </button>
+
+                  {userMenuOpen && (
+                    <div
+                      role="menu"
+                      className="animate-cx-in absolute right-0 mt-2 w-56 rounded-2xl border border-[rgba(120,170,220,0.2)] bg-cx-surface p-1.5 shadow-app"
+                    >
+                      <div className="border-b border-[rgba(120,170,220,0.12)] px-3 py-2">
+                        <p className="truncate text-xs font-semibold text-cx-text">
+                          {customer?.fullName}
+                        </p>
+                        <p className="truncate text-[11px] text-cx-muted">{customer?.email}</p>
+                      </div>
+                      <Link
+                        to="/bookings"
+                        role="menuitem"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="mt-1 flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-cx-secondary transition-colors hover:bg-cx-tertiary hover:text-cx-text"
+                      >
+                        <Ticket className="h-3.5 w-3.5 text-cx-blue-soft" />
+                        My Bookings &amp; Tickets
+                      </Link>
+                      <Link
+                        to="/profile"
+                        role="menuitem"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-cx-secondary transition-colors hover:bg-cx-tertiary hover:text-cx-text"
+                      >
+                        <UserIcon className="h-3.5 w-3.5 text-cx-blue-soft" />
+                        Profile Settings
+                      </Link>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => void handleLogout()}
+                        className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs text-cx-error transition-colors hover:bg-[rgba(240,106,117,0.12)]"
+                      >
+                        <LogOut className="h-3.5 w-3.5" />
+                        Sign Out
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Link to="/login" className="cinema-btn-ghost text-xs">
+                  Sign In
+                </Link>
+                <Link to="/register" className="cinema-btn-primary px-4 py-1.5 text-xs">
+                  Register
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Expandable Header Search Row */}
+        {isAuthenticated && searchOpen && (
+          <div className="animate-cx-in mx-auto mt-3 max-w-xl">
+            <MovieSearchBar
+              autoFocus={searchOpen}
+              onRequestClose={() => setSearchOpen(false)}
+            />
+          </div>
+        )}
+      </header>
+
+      {/* Slide-In Navigation Drawer */}
+      {drawerOpen && (
+        <div
+          className="fixed inset-0 z-50 flex justify-start bg-[#05090F]/80 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation menu"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDrawerOpen(false);
+          }}
+        >
+          <aside className="animate-cx-drawer flex h-full w-full max-w-xs flex-col justify-between border-r border-[rgba(120,170,220,0.18)] bg-cx-app p-6">
+            <div>
+              <div className="flex items-center justify-between border-b border-[rgba(120,170,220,0.14)] pb-4">
+                <span className="font-heading text-lg font-bold text-cx-text">Cinematix</span>
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="cx-icon-btn h-8 w-8"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {isAuthenticated && (
+                <div className="mt-4 flex items-center justify-between rounded-xl border border-[rgba(120,170,220,0.16)] bg-cx-surface px-3.5 py-2.5">
+                  <div className="min-w-0">
+                    <p className="cx-label text-[10px]">Location</p>
+                    <p className="truncate text-xs font-medium text-cx-text">{locationLabel}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDrawerOpen(false);
+                      openLocationModal();
+                    }}
+                    className="text-xs font-semibold text-cx-blue-soft hover:underline"
+                  >
+                    Change
                   </button>
                 </div>
               )}
-            </div>
-          ) : (
-            <div className="hidden items-center gap-2 md:flex">
-              <Link to="/login" className="cinema-btn-ghost">
-                Sign in
-              </Link>
-              <Link to="/register" className="cinema-btn-primary">
-                Register
-              </Link>
-            </div>
-          )}
 
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileMenuOpen}
-            className="inline-flex rounded-xl border border-cinema-border bg-cinema-surface p-2 text-zinc-200 md:hidden"
-          >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
-      </div>
+              <nav aria-label="Main navigation" className="mt-5 space-y-1.5">
+                {isAuthenticated ? (
+                  <>
+                    <NavLink to="/" end onClick={() => setDrawerOpen(false)} className={drawerLinkClass}>
+                      Home
+                    </NavLink>
+                    <NavLink to="/shows" onClick={() => setDrawerOpen(false)} className={drawerLinkClass}>
+                      Explore Movies
+                    </NavLink>
+                    <NavLink to="/theatres" onClick={() => setDrawerOpen(false)} className={drawerLinkClass}>
+                      Theatres
+                    </NavLink>
+                    <NavLink to="/bookings" onClick={() => setDrawerOpen(false)} className={drawerLinkClass}>
+                      My Bookings
+                    </NavLink>
+                    <NavLink to="/bookings" onClick={() => setDrawerOpen(false)} className={drawerLinkClass}>
+                      My Tickets
+                    </NavLink>
+                    <NavLink to="/profile" onClick={() => setDrawerOpen(false)} className={drawerLinkClass}>
+                      Profile
+                    </NavLink>
+                  </>
+                ) : (
+                  <>
+                    <NavLink to="/login" onClick={() => setDrawerOpen(false)} className={drawerLinkClass}>
+                      Sign In
+                    </NavLink>
+                    <NavLink to="/register" onClick={() => setDrawerOpen(false)} className={drawerLinkClass}>
+                      Register
+                    </NavLink>
+                  </>
+                )}
+              </nav>
+            </div>
 
-      {/* Mobile Menu */}
-      {mobileMenuOpen && (
-        <div className="border-t border-cinema-border bg-cinema-surface px-4 py-4 md:hidden">
-          {isAuthenticated ? (
-            <div className="space-y-2">
-              <div className="mb-3 flex items-center gap-3 rounded-xl border border-cinema-border bg-cinema-elevated p-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-cinema-accent/20 text-sm font-bold text-cinema-accent">
-                  {customer?.fullName.charAt(0).toUpperCase()}
+            {isAuthenticated && customer && (
+              <div className="space-y-3 border-t border-[rgba(120,170,220,0.14)] pt-4">
+                <div>
+                  <p className="truncate text-xs font-semibold text-cx-text">{customer.fullName}</p>
+                  <p className="truncate text-[11px] text-cx-muted">{customer.email}</p>
                 </div>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-white">{customer?.fullName}</p>
-                  <p className="truncate text-xs text-cinema-muted">{customer?.email}</p>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleLogout()}
+                  className="cinema-btn-secondary w-full justify-between text-cx-error"
+                >
+                  <span>Sign Out</span>
+                  <LogOut className="h-3.5 w-3.5" />
+                </button>
               </div>
-              <NavLink
-                to="/"
-                end
-                onClick={() => setMobileMenuOpen(false)}
-                className="block rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-200 hover:bg-cinema-elevated"
-              >
-                Home & Movies
-              </NavLink>
-              <NavLink
-                to="/theatres"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-200 hover:bg-cinema-elevated"
-              >
-                Theatres
-              </NavLink>
-              <NavLink
-                to="/shows"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-200 hover:bg-cinema-elevated"
-              >
-                Shows
-              </NavLink>
-              <NavLink
-                to="/bookings"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-200 hover:bg-cinema-elevated"
-              >
-                My Bookings
-              </NavLink>
-              <NavLink
-                to="/profile"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-200 hover:bg-cinema-elevated"
-              >
-                Profile
-              </NavLink>
-              <button
-                type="button"
-                onClick={() => void handleLogout()}
-                className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-red-400 hover:bg-red-500/10"
-              >
-                <LogOut className="h-4 w-4" />
-                Sign out
-              </button>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2">
-              <Link
-                to="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="cinema-btn-secondary w-full"
-              >
-                Sign in
-              </Link>
-              <Link
-                to="/register"
-                onClick={() => setMobileMenuOpen(false)}
-                className="cinema-btn-primary w-full"
-              >
-                Register
-              </Link>
-            </div>
-          )}
+            )}
+          </aside>
         </div>
       )}
-    </header>
+    </>
   );
 }

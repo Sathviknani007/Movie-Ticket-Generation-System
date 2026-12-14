@@ -107,26 +107,31 @@ export function ProfilePage() {
 
   return (
     <MainLayout>
-      <div className="cinema-container max-w-2xl space-y-6 py-8">
+      <div className="cinema-container max-w-2xl space-y-6 py-6 sm:py-8">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-white">Customer Profile</h1>
-          <p className="mt-1 text-sm text-cinema-muted">
+          <h1 className="font-heading text-2xl font-bold text-cx-text sm:text-3xl">
+            Customer Profile
+          </h1>
+          <p className="mt-1 text-xs text-cx-secondary">
             Manage your contact information and default booking city.
           </p>
         </div>
 
         {isLoading ? (
-          <Skeleton className="h-96 w-full rounded-2xl" />
+          <Skeleton className="h-96 w-full" />
         ) : loadError ? (
           <ErrorState message={loadError} onRetry={() => void loadProfile()} />
         ) : (
           <form onSubmit={handleSubmit(onSubmit)} noValidate className="cinema-card space-y-5 p-6 sm:p-8">
             <div>
-              <label htmlFor="profile-fullName" className="mb-1.5 block text-sm font-medium text-zinc-200">
+              <label
+                htmlFor="profile-fullName"
+                className="mb-1.5 block text-xs font-medium text-cx-secondary"
+              >
                 Full Name
               </label>
               <div className="relative">
-                <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+                <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cx-muted" />
                 <input
                   id="profile-fullName"
                   type="text"
@@ -135,16 +140,19 @@ export function ProfilePage() {
                 />
               </div>
               {errors.fullName && (
-                <p className="mt-1.5 text-xs text-red-400">{errors.fullName.message}</p>
+                <p className="mt-1.5 text-xs text-cx-error">{errors.fullName.message}</p>
               )}
             </div>
 
             <div>
-              <label htmlFor="profile-email" className="mb-1.5 block text-sm font-medium text-zinc-200">
+              <label
+                htmlFor="profile-email"
+                className="mb-1.5 block text-xs font-medium text-cx-secondary"
+              >
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cx-muted" />
                 <input
                   id="profile-email"
                   type="email"
@@ -153,16 +161,19 @@ export function ProfilePage() {
                 />
               </div>
               {errors.email && (
-                <p className="mt-1.5 text-xs text-red-400">{errors.email.message}</p>
+                <p className="mt-1.5 text-xs text-cx-error">{errors.email.message}</p>
               )}
             </div>
 
             <div>
-              <label htmlFor="profile-phone" className="mb-1.5 block text-sm font-medium text-zinc-200">
+              <label
+                htmlFor="profile-phone"
+                className="mb-1.5 block text-xs font-medium text-cx-secondary"
+              >
                 Phone Number (Optional)
               </label>
               <div className="relative">
-                <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+                <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cx-muted" />
                 <input
                   id="profile-phone"
                   type="tel"
@@ -172,7 +183,7 @@ export function ProfilePage() {
                 />
               </div>
               {errors.phone && (
-                <p className="mt-1.5 text-xs text-red-400">{errors.phone.message}</p>
+                <p className="mt-1.5 text-xs text-cx-error">{errors.phone.message}</p>
               )}
             </div>
 
@@ -180,12 +191,12 @@ export function ProfilePage() {
               <div>
                 <label
                   htmlFor="profile-preferredCity"
-                  className="mb-1.5 block text-sm font-medium text-zinc-200"
+                  className="mb-1.5 block text-xs font-medium text-cx-secondary"
                 >
                   Preferred City
                 </label>
                 <div className="relative">
-                  <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+                  <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cx-muted" />
                   <input
                     id="profile-preferredCity"
                     type="text"
@@ -199,7 +210,7 @@ export function ProfilePage() {
               <div>
                 <label
                   htmlFor="profile-preferredArea"
-                  className="mb-1.5 block text-sm font-medium text-zinc-200"
+                  className="mb-1.5 block text-xs font-medium text-cx-secondary"
                 >
                   Preferred Area
                 </label>
@@ -213,25 +224,25 @@ export function ProfilePage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-cinema-border pt-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[rgba(255,255,255,0.07)] pt-5">
               <button
                 type="button"
                 onClick={() => void handleLogout()}
-                className="cinema-btn-ghost border border-red-500/30 text-red-400 hover:bg-red-500/10"
+                className="cinema-btn-danger"
               >
-                <LogOut className="h-4 w-4" />
+                <LogOut className="h-3.5 w-3.5" />
                 Logout
               </button>
 
               <button type="submit" disabled={isSubmitting} className="cinema-btn-primary">
                 {isSubmitting ? (
                   <>
-                    <Spinner className="h-4 w-4 text-white" />
+                    <Spinner className="h-3.5 w-3.5 text-white" />
                     Updating...
                   </>
                 ) : (
                   <>
-                    <Save className="h-4 w-4" />
+                    <Save className="h-3.5 w-3.5" />
                     Update Profile
                   </>
                 )}

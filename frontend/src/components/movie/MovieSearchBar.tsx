@@ -7,7 +7,12 @@ import type { Movie } from '../../types';
 import { useLocationContext } from '../../context/LocationContext';
 import { Spinner } from '../common/Spinner';
 
-export function MovieSearchBar({ autoFocus = false }: { autoFocus?: boolean }) {
+interface MovieSearchBarProps {
+  autoFocus?: boolean;
+  onRequestClose?: () => void;
+}
+
+export function MovieSearchBar({ autoFocus = false, onRequestClose }: MovieSearchBarProps) {
   const { selectedLocation } = useLocationContext();
   const navigate = useNavigate();
 
@@ -80,6 +85,7 @@ export function MovieSearchBar({ autoFocus = false }: { autoFocus?: boolean }) {
 
   const handleSelectMovie = (movie: Movie) => {
     setIsOpen(false);
+    onRequestClose?.();
     navigate(`/movies/${movie.id}`);
   };
 
@@ -102,6 +108,7 @@ export function MovieSearchBar({ autoFocus = false }: { autoFocus?: boolean }) {
     if (event.key === 'Escape') {
       setIsOpen(false);
       setActiveIndex(-1);
+      onRequestClose?.();
       return;
     }
 
@@ -122,7 +129,7 @@ export function MovieSearchBar({ autoFocus = false }: { autoFocus?: boolean }) {
   return (
     <div ref={containerRef} className="relative w-full">
       <div className="relative">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cx-muted" />
         <input
           ref={inputRef}
           type="search"
@@ -141,20 +148,29 @@ export function MovieSearchBar({ autoFocus = false }: { autoFocus?: boolean }) {
           aria-label="Search movies by title"
           aria-expanded={isOpen}
           aria-autocomplete="list"
-          className="cinema-input h-12 rounded-2xl border-cinema-border bg-cinema-surface pl-11 pr-12 text-sm shadow-card"
+          className="cinema-input rounded-full pl-10 pr-12"
         />
-        <div className="absolute right-3.5 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
-          {isSearching && <Spinner className="h-4 w-4" />}
-          {query && (
+        <div className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
+          {isSearching && <Spinner className="h-3.5 w-3.5" />}
+          {query ? (
             <button
               type="button"
               onClick={handleClear}
               aria-label="Clear search"
-              className="rounded-lg p-1 text-zinc-400 transition-colors hover:bg-cinema-elevated hover:text-white"
+              className="rounded-full p-1 text-cx-secondary transition-colors hover:bg-cx-tertiary hover:text-cx-text"
             >
-              <X className="h-4 w-4" />
+              <X className="h-3.5 w-3.5" />
             </button>
-          )}
+          ) : onRequestClose ? (
+            <button
+              type="button"
+              onClick={onRequestClose}
+              aria-label="Close search"
+              className="rounded-full p-1 text-cx-secondary transition-colors hover:bg-cx-tertiary hover:text-cx-text"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          ) : null}
         </div>
       </div>
 
@@ -162,17 +178,17 @@ export function MovieSearchBar({ autoFocus = false }: { autoFocus?: boolean }) {
         <div
           role="listbox"
           aria-label="Movie search results"
-          className="absolute left-0 right-0 z-30 mt-2 max-h-96 overflow-y-auto rounded-2xl border border-cinema-border bg-cinema-surface p-2 shadow-card"
+          className="animate-cx-in absolute left-0 right-0 z-40 mt-2 max-h-96 overflow-y-auto rounded-2xl border border-[rgba(120,170,220,0.22)] bg-cx-surface p-2 shadow-app"
         >
           {isSearching ? (
-            <div className="flex items-center justify-center gap-2 py-6 text-sm text-cinema-muted">
+            <div className="flex items-center justify-center gap-2 py-6 text-xs text-cx-secondary">
               <Spinner className="h-4 w-4" />
               <span>Searching movies...</span>
             </div>
           ) : searchError ? (
-            <div className="px-4 py-5 text-center text-sm text-red-400">{searchError}</div>
+            <div className="px-4 py-5 text-center text-xs text-cx-error">{searchError}</div>
           ) : results.length === 0 ? (
-            <div className="px-4 py-6 text-center text-sm text-cinema-muted">
+            <div className="px-4 py-6 text-center text-xs text-cx-secondary">
               No movies found matching &ldquo;{query.trim()}&rdquo;.
             </div>
           ) : (
@@ -186,10 +202,10 @@ export function MovieSearchBar({ autoFocus = false }: { autoFocus?: boolean }) {
                       onClick={() => handleSelectMovie(movie)}
                       onMouseEnter={() => setActiveIndex(idx)}
                       className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors ${
-                        isActive ? 'bg-cinema-elevated' : 'hover:bg-cinema-elevated/70'
+                        isActive ? 'bg-cx-tertiary' : 'hover:bg-cx-tertiary/70'
                       }`}
                     >
-                      <div className="h-14 w-10 shrink-0 overflow-hidden rounded-lg bg-zinc-800">
+                      <div className="h-12 w-9 shrink-0 overflow-hidden rounded-lg border border-[rgba(120,170,220,0.16)] bg-cx-app">
                         {movie.posterUrl ? (
                           <img
                             src={movie.posterUrl}
@@ -197,20 +213,20 @@ export function MovieSearchBar({ autoFocus = false }: { autoFocus?: boolean }) {
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center text-zinc-600">
+                          <div className="flex h-full w-full items-center justify-center text-cx-muted">
                             <Film className="h-4 w-4" />
                           </div>
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-white">{movie.title}</p>
-                        <p className="mt-0.5 truncate text-xs text-cinema-muted">
-                          {movie.genres?.slice(0, 3).join(', ') || movie.language || 'Feature Film'}
+                        <p className="truncate text-sm font-semibold text-cx-text">{movie.title}</p>
+                        <p className="mt-0.5 truncate text-xs text-cx-secondary">
+                          {movie.genres?.slice(0, 3).join(' · ') || movie.language || 'Feature Film'}
                         </p>
                       </div>
                       {typeof movie.rating === 'number' && movie.rating > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-black/50 px-2 py-0.5 text-xs font-medium text-zinc-200">
-                          <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-cx-app px-2 py-0.5 font-mono text-xs text-cx-warning">
+                          <Star className="h-3 w-3 fill-[#F3B64D] text-[#F3B64D]" />
                           {movie.rating.toFixed(1)}
                         </span>
                       )}

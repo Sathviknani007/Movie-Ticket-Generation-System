@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { MapPin, RefreshCw, Search, Check, X } from 'lucide-react';
+import { Check, MapPin, RefreshCw, Search, X } from 'lucide-react';
 import { Modal } from '../common/Modal';
 import { useLocationContext } from '../../context/LocationContext';
 import { Spinner } from '../common/Spinner';
@@ -68,13 +68,13 @@ export function LocationModal() {
     <Modal
       isOpen={isLocationModalOpen}
       onClose={closeLocationModal}
-      title="Select your location"
-      description="Choose your city and optional area to view theatres and live showtimes."
+      title="Select City & Area"
+      description="Filter theatres and live showtimes by your city."
       maxWidthClass="max-w-xl"
     >
       <div className="space-y-5">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cx-muted" />
           <input
             type="text"
             value={cityFilter}
@@ -86,31 +86,29 @@ export function LocationModal() {
         </div>
 
         {isLoadingLocations ? (
-          <div className="flex items-center justify-center gap-2.5 py-8 text-sm text-cinema-muted">
+          <div className="flex items-center justify-center gap-2.5 py-8 text-xs text-cx-secondary">
             <Spinner className="h-4 w-4" />
             <span>Loading theatre locations...</span>
           </div>
         ) : locationError ? (
-          <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200">
+          <div className="rounded-xl border border-[rgba(240,106,117,0.35)] bg-[rgba(240,106,117,0.1)] p-4 text-xs text-cx-text">
             <p>{locationError}</p>
             <button
               type="button"
               onClick={() => void refreshLocations()}
-              className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-white underline"
+              className="mt-3 inline-flex items-center gap-1.5 font-semibold text-cx-blue-soft underline"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Retry loading cities
             </button>
           </div>
         ) : filteredCities.length === 0 ? (
-          <div className="rounded-xl border border-cinema-border bg-cinema-elevated p-5 text-center text-sm text-cinema-muted">
+          <div className="rounded-xl border border-[rgba(120,170,220,0.14)] bg-cx-app p-5 text-center text-xs text-cx-secondary">
             No matching cities returned by the backend.
           </div>
         ) : (
           <div>
-            <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-cinema-muted">
-              Available Cities
-            </p>
+            <p className="cx-label mb-2.5">Available Cities</p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {filteredCities.map((item) => {
                 const isSelected = draftCity.toLowerCase() === item.city.toLowerCase();
@@ -122,17 +120,17 @@ export function LocationModal() {
                       setDraftCity(item.city);
                       setDraftArea('');
                     }}
-                    className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-sm font-medium transition-all ${
+                    className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs font-medium transition-all ${
                       isSelected
-                        ? 'border-cinema-accent bg-cinema-accent-soft text-white'
-                        : 'border-cinema-border bg-cinema-elevated text-zinc-300 hover:border-zinc-600 hover:text-white'
+                        ? 'border-cx-focus bg-[#123257] text-white shadow-blueGlow'
+                        : 'border-[rgba(120,170,220,0.16)] bg-cx-app text-cx-secondary hover:border-[rgba(70,160,245,0.35)] hover:text-cx-text'
                     }`}
                   >
                     <span className="flex items-center gap-2 truncate">
-                      <MapPin className="h-3.5 w-3.5 shrink-0 text-cinema-accent" />
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-cx-blue-electric" />
                       <span className="truncate">{item.city}</span>
                     </span>
-                    {isSelected && <Check className="h-4 w-4 shrink-0 text-cinema-accent" />}
+                    {isSelected && <Check className="h-3.5 w-3.5 shrink-0 text-cx-blue-soft" />}
                   </button>
                 );
               })}
@@ -142,17 +140,15 @@ export function LocationModal() {
 
         {activeCityOption && activeCityOption.areas.length > 0 && (
           <div>
-            <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-cinema-muted">
-              Area in {activeCityOption.city} (Optional)
-            </p>
+            <p className="cx-label mb-2.5">Area in {activeCityOption.city} (Optional)</p>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => setDraftArea('')}
                 className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                   draftArea === ''
-                    ? 'border-cinema-accent bg-cinema-accent text-white'
-                    : 'border-cinema-border bg-cinema-elevated text-zinc-300 hover:border-zinc-600'
+                    ? 'border-cx-focus bg-cx-action text-white'
+                    : 'border-[rgba(120,170,220,0.16)] bg-cx-app text-cx-secondary hover:border-[rgba(70,160,245,0.35)]'
                 }`}
               >
                 All areas
@@ -166,8 +162,8 @@ export function LocationModal() {
                     onClick={() => setDraftArea(area)}
                     className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                       selected
-                        ? 'border-cinema-accent bg-cinema-accent text-white'
-                        : 'border-cinema-border bg-cinema-elevated text-zinc-300 hover:border-zinc-600'
+                        ? 'border-cx-focus bg-cx-action text-white'
+                        : 'border-[rgba(120,170,220,0.16)] bg-cx-app text-cx-secondary hover:border-[rgba(70,160,245,0.35)]'
                     }`}
                   >
                     {area}
@@ -178,21 +174,17 @@ export function LocationModal() {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-cinema-border pt-4">
-          <button
-            type="button"
-            onClick={handleClear}
-            className="cinema-btn-ghost text-xs text-zinc-400"
-          >
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[rgba(120,170,220,0.14)] pt-4">
+          <button type="button" onClick={handleClear} className="cinema-btn-ghost">
             <X className="h-3.5 w-3.5" />
-            Clear location filter
+            Clear filter
           </button>
           <div className="flex items-center gap-2.5">
             <button type="button" onClick={closeLocationModal} className="cinema-btn-secondary">
               Cancel
             </button>
             <button type="button" onClick={handleApply} className="cinema-btn-primary">
-              Apply location
+              Apply Location
             </button>
           </div>
         </div>

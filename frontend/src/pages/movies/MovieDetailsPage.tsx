@@ -17,7 +17,13 @@ import { showService } from '../../services/showService';
 import { extractApiError } from '../../services/api';
 import { useLocationContext } from '../../context/LocationContext';
 import type { Movie, Show } from '../../types';
-import { formatCurrency, formatRuntime, formatShowDate, formatShowTime, toIsoDateString } from '../../utils/format';
+import {
+  formatCurrency,
+  formatRuntime,
+  formatShowDate,
+  formatShowTime,
+  toIsoDateString,
+} from '../../utils/format';
 import { DateSelector } from '../../components/show/DateSelector';
 import { Skeleton } from '../../components/common/Skeleton';
 import { EmptyState, ErrorState } from '../../components/common/States';
@@ -116,26 +122,22 @@ export function MovieDetailsPage() {
 
   return (
     <MainLayout>
-      <div className="cinema-container space-y-10 py-8">
+      <div className="cinema-container space-y-8 py-6 sm:py-8">
         <div>
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-cinema-muted hover:text-white"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-cx-secondary transition-colors hover:text-cx-text"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-3.5 w-3.5" />
             Back to movies
           </Link>
         </div>
 
-        {/* Movie Header */}
+        {/* Two-Column Movie Details Layout */}
         {isLoadingMovie ? (
-          <div className="grid gap-8 lg:grid-cols-12">
-            <Skeleton className="aspect-[2/3] w-full rounded-2xl lg:col-span-3" />
-            <div className="space-y-4 lg:col-span-9">
-              <Skeleton className="h-10 w-2/3" />
-              <Skeleton className="h-5 w-1/3" />
-              <Skeleton className="h-28 w-full" />
-            </div>
+          <div className="grid gap-6 lg:grid-cols-12">
+            <Skeleton className="h-80 lg:col-span-7" />
+            <Skeleton className="h-80 lg:col-span-5" />
           </div>
         ) : movieError || !movie ? (
           <ErrorState
@@ -144,125 +146,116 @@ export function MovieDetailsPage() {
             onRetry={() => void loadMovie()}
           />
         ) : (
-          <section className="relative overflow-hidden rounded-3xl border border-cinema-border bg-cinema-surface p-6 shadow-card sm:p-8">
-            {(movie.backdropUrl || movie.posterUrl) && (
-              <div className="pointer-events-none absolute inset-0">
-                <img
-                  src={movie.backdropUrl || movie.posterUrl}
-                  alt=""
-                  className="h-full w-full object-cover opacity-20"
-                />
-                <div className="absolute inset-0 bg-gradient-to-r from-cinema-bg via-cinema-bg/95 to-cinema-bg/65" />
-              </div>
-            )}
-
-            <div className="relative z-10 grid gap-8 md:grid-cols-12">
-              <div className="md:col-span-4 lg:col-span-3">
-                <div className="aspect-[2/3] overflow-hidden rounded-2xl border border-white/10 bg-cinema-elevated shadow-card">
-                  {movie.posterUrl ? (
-                    <img
-                      src={movie.posterUrl}
-                      alt={movie.title}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-zinc-600">
-                      <Film className="h-12 w-12" />
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="space-y-5 md:col-span-8 lg:col-span-9">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  {typeof movie.rating === 'number' && movie.rating > 0 && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-3 py-1 text-xs font-bold text-white">
-                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                      {movie.rating.toFixed(1)} / 10
-                    </span>
-                  )}
-                  {movie.certification && (
-                    <span className="rounded-full border border-cinema-border bg-cinema-elevated px-3 py-1 text-xs font-semibold text-zinc-200">
-                      {movie.certification}
-                    </span>
-                  )}
-                  {movie.formats?.map((fmt) => (
-                    <span
-                      key={fmt}
-                      className="rounded-full border border-cinema-border bg-cinema-elevated px-3 py-1 text-xs font-medium text-zinc-300"
-                    >
-                      {fmt}
-                    </span>
-                  ))}
-                </div>
-
-                <div>
-                  <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                    {movie.title}
-                  </h1>
-                  {movie.tagline && (
-                    <p className="mt-1 text-sm italic text-cinema-muted">{movie.tagline}</p>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-5 text-sm text-zinc-300">
-                  {movie.releaseDate && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Calendar className="h-4 w-4 text-cinema-accent" />
-                      {formatShowDate(movie.releaseDate)}
-                    </span>
-                  )}
-                  {movie.runtimeMinutes ? (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Clock className="h-4 w-4 text-cinema-accent" />
-                      {formatRuntime(movie.runtimeMinutes)}
-                    </span>
-                  ) : null}
-                  {(movie.language || movie.languages?.length) && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Globe className="h-4 w-4 text-cinema-accent" />
-                      {movie.languages?.length ? movie.languages.join(', ') : movie.language}
-                    </span>
-                  )}
-                </div>
-
-                {movie.genres && movie.genres.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {movie.genres.map((genre) => (
-                      <span
-                        key={genre}
-                        className="rounded-lg border border-cinema-border bg-cinema-elevated px-3 py-1 text-xs font-medium text-zinc-200"
-                      >
-                        {genre}
-                      </span>
-                    ))}
+          <section className="cinema-card overflow-hidden p-5 sm:p-7">
+            <div className="grid gap-8 lg:grid-cols-12">
+              {/* LEFT: Poster + Movie Info + Cast */}
+              <div className="space-y-6 lg:col-span-7">
+                <div className="flex flex-col gap-5 sm:flex-row">
+                  <div className="aspect-[2/3] w-40 shrink-0 overflow-hidden rounded-xl border border-[rgba(120,170,220,0.2)] bg-cx-app">
+                    {movie.posterUrl ? (
+                      <img
+                        src={movie.posterUrl}
+                        alt={movie.title}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-cx-muted">
+                        <Film className="h-9 w-9" />
+                      </div>
+                    )}
                   </div>
-                )}
 
-                <div>
-                  <h2 className="text-sm font-semibold uppercase tracking-wider text-cinema-muted">
-                    Synopsis
-                  </h2>
-                  <p className="mt-2 max-w-3xl text-sm leading-relaxed text-zinc-300">
+                  <div className="min-w-0 flex-1 space-y-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {typeof movie.rating === 'number' && movie.rating > 0 && (
+                        <span className="inline-flex items-center gap-1 rounded-lg border border-[rgba(120,170,220,0.2)] bg-cx-app px-2.5 py-0.5 font-mono text-xs text-cx-warning">
+                          <Star className="h-3 w-3 fill-[#F3B64D] text-[#F3B64D]" />
+                          {movie.rating.toFixed(1)}
+                        </span>
+                      )}
+                      {movie.certification && (
+                        <span className="rounded-lg border border-[rgba(120,170,220,0.18)] bg-cx-tertiary px-2.5 py-0.5 text-[11px] font-semibold text-cx-text">
+                          {movie.certification}
+                        </span>
+                      )}
+                      {movie.formats?.map((fmt) => (
+                        <span
+                          key={fmt}
+                          className="rounded-lg border border-[rgba(120,170,220,0.16)] bg-cx-app px-2.5 py-0.5 text-[11px] text-cx-secondary"
+                        >
+                          {fmt}
+                        </span>
+                      ))}
+                    </div>
+
+                    <h1 className="font-heading text-2xl font-bold text-cx-text sm:text-3xl">
+                      {movie.title}
+                    </h1>
+
+                    {movie.tagline && (
+                      <p className="text-xs italic text-cx-blue-soft">{movie.tagline}</p>
+                    )}
+
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-cx-secondary">
+                      {movie.releaseDate && (
+                        <span className="inline-flex items-center gap-1.5">
+                          <Calendar className="h-3.5 w-3.5 text-cx-blue-electric" />
+                          {formatShowDate(movie.releaseDate)}
+                        </span>
+                      )}
+                      {movie.runtimeMinutes ? (
+                        <span className="inline-flex items-center gap-1.5">
+                          <Clock className="h-3.5 w-3.5 text-cx-blue-electric" />
+                          {formatRuntime(movie.runtimeMinutes)}
+                        </span>
+                      ) : null}
+                      {(movie.language || movie.languages?.length) && (
+                        <span className="inline-flex items-center gap-1.5">
+                          <Globe className="h-3.5 w-3.5 text-cx-blue-electric" />
+                          {movie.languages?.length ? movie.languages.join(', ') : movie.language}
+                        </span>
+                      )}
+                    </div>
+
+                    {movie.genres && movie.genres.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {movie.genres.map((genre) => (
+                          <span
+                            key={genre}
+                            className="rounded-lg border border-[rgba(120,170,220,0.16)] bg-cx-tertiary px-2.5 py-0.5 text-[11px] font-medium text-cx-secondary"
+                          >
+                            {genre}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="border-t border-[rgba(255,255,255,0.07)] pt-4">
+                  <h2 className="cx-label mb-2">Synopsis</h2>
+                  <p className="text-xs leading-relaxed text-cx-secondary sm:text-sm">
                     {movie.overview || 'No synopsis available.'}
                   </p>
                 </div>
 
                 {movie.cast && movie.cast.length > 0 && (
-                  <div>
-                    <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-cinema-muted">
-                      <Users className="h-4 w-4 text-cinema-accent" />
-                      Cast & Crew
+                  <div className="border-t border-[rgba(255,255,255,0.07)] pt-4">
+                    <h2 className="cx-label mb-3 flex items-center gap-1.5">
+                      <Users className="h-3.5 w-3.5 text-cx-blue-electric" />
+                      Cast
                     </h2>
-                    <div className="mt-3 flex flex-wrap gap-3">
+                    <div className="flex flex-wrap gap-2">
                       {movie.cast.slice(0, 8).map((member, index) => (
                         <div
                           key={member.id || `${member.name}-${index}`}
-                          className="rounded-xl border border-cinema-border bg-cinema-elevated px-3.5 py-2 text-xs"
+                          className="rounded-xl border border-[rgba(120,170,220,0.14)] bg-cx-app px-3 py-1.5 text-xs"
                         >
-                          <p className="font-semibold text-white">{member.name}</p>
+                          <p className="font-semibold text-cx-text">{member.name}</p>
                           {(member.character || member.role) && (
-                            <p className="text-cinema-muted">{member.character || member.role}</p>
+                            <p className="text-[11px] text-cx-muted">
+                              {member.character || member.role}
+                            </p>
                           )}
                         </div>
                       ))}
@@ -270,26 +263,60 @@ export function MovieDetailsPage() {
                   </div>
                 )}
               </div>
+
+              {/* RIGHT: Backdrop Artwork & Booking Action */}
+              <div className="flex flex-col justify-between space-y-5 lg:col-span-5">
+                <div className="overflow-hidden rounded-xl border border-[rgba(120,170,220,0.18)] bg-cx-app">
+                  {movie.backdropUrl || movie.posterUrl ? (
+                    <img
+                      src={movie.backdropUrl || movie.posterUrl}
+                      alt={`${movie.title} backdrop`}
+                      className="aspect-[16/10] w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex aspect-[16/10] w-full items-center justify-center text-cx-muted">
+                      <Film className="h-10 w-10" />
+                    </div>
+                  )}
+                </div>
+
+                <div className="cx-panel-tertiary space-y-3 p-4">
+                  <p className="cx-label">Reserve Seats</p>
+                  <p className="text-xs text-cx-secondary">
+                    Choose your show date and theatre below to open the live auditorium seat map.
+                  </p>
+                  <div className="flex flex-wrap gap-2.5 pt-1">
+                    <a href="#showtimes-schedule" className="cinema-btn-primary flex-1">
+                      <Ticket className="h-4 w-4" />
+                      Book Tickets
+                    </a>
+                    <Link to="/theatres" className="cinema-btn-secondary">
+                      <MapPin className="h-3.5 w-3.5" />
+                      Theatres
+                    </Link>
+                  </div>
+                </div>
+              </div>
             </div>
           </section>
         )}
 
         {/* Showtimes Section */}
-        <section className="space-y-6">
+        <section id="showtimes-schedule" className="space-y-5">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-              <h2 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-white">
-                <Ticket className="h-5 w-5 text-cinema-accent" />
-                Theatres & Showtimes
+              <h2 className="flex items-center gap-2 font-heading text-xl font-bold text-cx-text">
+                <Ticket className="h-4 w-4 text-cx-blue-electric" />
+                Theatres &amp; Showtimes
               </h2>
-              <p className="mt-1 text-sm text-cinema-muted">
+              <p className="mt-1 text-xs text-cx-secondary">
                 {selectedLocation
                   ? `Showing venues in ${selectedLocation.area ? `${selectedLocation.area}, ` : ''}${selectedLocation.city}`
                   : 'Showing all available venues. Select a city to filter nearby theatres.'}
               </p>
             </div>
             <button type="button" onClick={openLocationModal} className="cinema-btn-secondary">
-              <MapPin className="h-4 w-4 text-cinema-accent" />
+              <MapPin className="h-3.5 w-3.5 text-cx-blue-electric" />
               {selectedLocation ? selectedLocation.city : 'Select City'}
             </button>
           </div>
@@ -299,7 +326,7 @@ export function MovieDetailsPage() {
           {isLoadingShows ? (
             <div className="space-y-4">
               {Array.from({ length: 3 }).map((_, idx) => (
-                <Skeleton key={idx} className="h-36 w-full rounded-2xl" />
+                <Skeleton key={idx} className="h-36 w-full" />
               ))}
             </div>
           ) : showsError ? (
@@ -314,8 +341,12 @@ export function MovieDetailsPage() {
               }
               action={
                 selectedLocation ? (
-                  <button type="button" onClick={openLocationModal} className="cinema-btn-secondary">
-                    Try another city
+                  <button
+                    type="button"
+                    onClick={openLocationModal}
+                    className="cinema-btn-secondary"
+                  >
+                    Try Another City
                   </button>
                 ) : undefined
               }
@@ -323,27 +354,29 @@ export function MovieDetailsPage() {
           ) : (
             <div className="space-y-4">
               {groupedByTheatre.map((group) => (
-                <div key={group.theatreId} className="cinema-card p-5 sm:p-6">
-                  <div className="flex flex-col justify-between gap-3 border-b border-cinema-border pb-4 sm:flex-row sm:items-start">
+                <div key={group.theatreId} className="cinema-card p-5">
+                  <div className="flex flex-col justify-between gap-3 border-b border-[rgba(255,255,255,0.07)] pb-4 sm:flex-row sm:items-start">
                     <div>
-                      <h3 className="text-lg font-bold text-white">{group.theatreName}</h3>
+                      <h3 className="font-heading text-base font-bold text-cx-text">
+                        {group.theatreName}
+                      </h3>
                       {group.theatreAddress && (
-                        <p className="mt-1 flex items-start gap-1.5 text-xs text-cinema-muted">
-                          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-500" />
+                        <p className="mt-1 flex items-start gap-1.5 text-xs text-cx-secondary">
+                          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cx-blue-electric" />
                           <span>{group.theatreAddress}</span>
                         </p>
                       )}
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       {typeof group.theatreDistanceKm === 'number' && (
-                        <span className="rounded-lg border border-cinema-border bg-cinema-elevated px-2.5 py-1 text-xs text-zinc-300">
-                          {group.theatreDistanceKm.toFixed(1)} km away
+                        <span className="rounded-lg border border-[rgba(120,170,220,0.16)] bg-cx-app px-2.5 py-0.5 font-mono text-[11px] text-cx-secondary">
+                          {group.theatreDistanceKm.toFixed(1)} km
                         </span>
                       )}
                       {group.theatreFacilities?.slice(0, 3).map((facility) => (
                         <span
                           key={facility}
-                          className="rounded-lg border border-cinema-border bg-cinema-elevated px-2.5 py-1 text-xs text-zinc-300"
+                          className="rounded-lg border border-[rgba(120,170,220,0.14)] bg-cx-app px-2.5 py-0.5 text-[11px] text-cx-muted"
                         >
                           {facility}
                         </span>
@@ -363,20 +396,20 @@ export function MovieDetailsPage() {
                           type="button"
                           disabled={isHousefull}
                           onClick={() => navigate(`/shows/${show.id}/seats`)}
-                          className={`group flex min-w-[126px] flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition-all ${
+                          className={`flex min-w-[132px] flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition-all ${
                             isHousefull
-                              ? 'cursor-not-allowed border-zinc-800 bg-zinc-900/60 opacity-50'
-                              : 'border-emerald-500/35 bg-cinema-elevated hover:border-cinema-accent hover:bg-cinema-accent-soft'
+                              ? 'cursor-not-allowed border-[rgba(255,255,255,0.06)] bg-cx-app/50 opacity-45'
+                              : 'border-[rgba(120,170,220,0.2)] bg-cx-app hover:border-cx-focus hover:bg-[#133A68] hover:shadow-blueGlow'
                           }`}
                         >
-                          <span className="text-sm font-bold text-white">
+                          <span className="font-mono text-sm font-semibold text-cx-text">
                             {formatShowTime(show.startTime)}
                           </span>
-                          <span className="mt-0.5 text-[11px] text-cinema-muted">
+                          <span className="mt-0.5 text-[11px] text-cx-secondary">
                             {show.screenName}
                             {show.format ? ` · ${show.format}` : ''}
                           </span>
-                          <span className="mt-1 text-[11px] font-medium text-emerald-400">
+                          <span className="mt-1 text-[11px] font-medium text-cx-blue-soft">
                             {isHousefull
                               ? show.status === 'CANCELLED'
                                 ? 'Cancelled'

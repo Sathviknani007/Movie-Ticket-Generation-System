@@ -1,43 +1,54 @@
 import React from 'react';
-import { Film } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Navbar } from '../components/layout/Navbar';
 import { LocationModal } from '../components/layout/LocationModal';
 
-export function MainLayout({ children }: { children: React.ReactNode }) {
+export function MainLayout({
+  children,
+  focusSearch = false,
+}: {
+  children: React.ReactNode;
+  focusSearch?: boolean;
+}) {
   return (
-    <div className="flex min-h-screen flex-col bg-cinema-bg text-cinema-text">
-      <Navbar />
-      <main className="flex-1">{children}</main>
-      <footer className="mt-16 border-t border-cinema-border bg-cinema-surface/70 py-8">
-        <div className="cinema-container flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cinema-accent">
-              <Film className="h-4 w-4 text-white" />
+    <div className="cinematix-stage md:p-4 lg:p-7 xl:p-9">
+      {/* Layer 2: Electric Blue Outer Frame */}
+      <div className="cinematix-blue-frame mx-auto min-h-screen w-full max-w-[1460px] md:min-h-[calc(100vh-2rem)] md:rounded-[28px] md:p-4 lg:min-h-[calc(100vh-3.5rem)] lg:rounded-[32px] lg:px-[5%] lg:py-8">
+        {/* Layer 3: Dark Midnight-Navy Inner Application */}
+        <div className="cinematix-app-shell flex min-h-screen flex-col overflow-hidden md:min-h-[calc(100vh-4rem)] md:rounded-[22px] lg:min-h-[calc(100vh-7.5rem)] lg:rounded-[26px]">
+          <Navbar focusSearch={focusSearch} />
+
+          <main className="flex-1 animate-cx-in">{children}</main>
+
+          <footer className="mt-10 border-t border-[rgba(255,255,255,0.07)] px-4 py-4 sm:px-7">
+            <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-3">
+                <span className="font-heading text-sm font-bold text-cx-text">Cinematix</span>
+                <span className="text-[11px] text-cx-muted">
+                  Real-time cinema seating &amp; verified QR tickets
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-4 text-xs text-cx-secondary">
+                <Link to="/" className="transition-colors hover:text-cx-text">
+                  Movies
+                </Link>
+                <Link to="/theatres" className="transition-colors hover:text-cx-text">
+                  Theatres
+                </Link>
+                <Link to="/shows" className="transition-colors hover:text-cx-text">
+                  Shows
+                </Link>
+                <Link to="/bookings" className="transition-colors hover:text-cx-text">
+                  My Bookings
+                </Link>
+                <Link to="/profile" className="transition-colors hover:text-cx-text">
+                  Profile
+                </Link>
+              </div>
             </div>
-            <div>
-              <p className="text-sm font-bold text-white">CineVault</p>
-              <p className="text-xs text-cinema-muted">
-                Movie Ticket Generation & Seat Reservation System
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-5 text-xs text-cinema-muted">
-            <Link to="/" className="hover:text-white">
-              Movies
-            </Link>
-            <Link to="/theatres" className="hover:text-white">
-              Theatres
-            </Link>
-            <Link to="/bookings" className="hover:text-white">
-              My Bookings
-            </Link>
-            <Link to="/profile" className="hover:text-white">
-              Profile
-            </Link>
-          </div>
+          </footer>
         </div>
-      </footer>
+      </div>
       <LocationModal />
     </div>
   );

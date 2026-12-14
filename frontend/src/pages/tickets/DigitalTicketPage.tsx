@@ -79,19 +79,19 @@ export function DigitalTicketPage() {
 
   return (
     <MainLayout>
-      <div className="cinema-container max-w-2xl space-y-6 py-8">
+      <div className="cinema-container max-w-2xl space-y-6 py-6 sm:py-8">
         <div>
           <Link
             to="/bookings"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-cinema-muted hover:text-white"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-cx-secondary transition-colors hover:text-cx-text"
           >
-            <ArrowLeft className="h-4 w-4" />
-            Back to My Bookings
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to bookings
           </Link>
         </div>
 
         {isLoading ? (
-          <Skeleton className="h-[520px] w-full rounded-3xl" />
+          <Skeleton className="h-[520px] w-full" />
         ) : error || !ticket ? (
           <ErrorState
             title="Ticket unavailable"
@@ -99,10 +99,10 @@ export function DigitalTicketPage() {
             onRetry={() => void loadTicket()}
           />
         ) : (
-          <div className="cinema-card overflow-hidden">
-            {/* Top Ticket Banner */}
-            <div className="flex flex-col gap-5 border-b border-dashed border-zinc-700 bg-cinema-elevated/80 p-6 sm:flex-row sm:items-center">
-              <div className="h-28 w-20 shrink-0 overflow-hidden rounded-xl border border-cinema-border bg-cinema-surface">
+          <div className="cinema-card overflow-hidden border-[rgba(70,160,245,0.35)]">
+            {/* Digital Cinema Pass Header */}
+            <div className="flex flex-col gap-5 border-b border-dashed border-[rgba(120,170,220,0.28)] bg-gradient-to-r from-[#10223A] to-cx-surface p-6 sm:flex-row sm:items-center">
+              <div className="h-28 w-20 shrink-0 overflow-hidden rounded-xl border border-[rgba(120,170,220,0.2)] bg-cx-app">
                 {ticket.moviePosterUrl ? (
                   <img
                     src={ticket.moviePosterUrl}
@@ -110,27 +110,29 @@ export function DigitalTicketPage() {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-zinc-600">
-                    <Film className="h-7 w-7" />
+                  <div className="flex h-full w-full items-center justify-center text-cx-muted">
+                    <Film className="h-6 w-6" />
                   </div>
                 )}
               </div>
 
               <div className="min-w-0 flex-1 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-cinema-accent/20 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-cinema-accent">
+                  <span className="rounded-full border border-[rgba(54,201,143,0.4)] bg-[rgba(54,201,143,0.12)] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-cx-success">
                     {ticket.bookingStatus}
                   </span>
                   {ticket.language && (
-                    <span className="rounded-full border border-cinema-border px-2.5 py-0.5 text-[11px] text-zinc-300">
+                    <span className="rounded-full border border-[rgba(120,170,220,0.18)] bg-cx-app px-2.5 py-0.5 text-[10px] text-cx-secondary">
                       {ticket.language}
                       {ticket.format ? ` · ${ticket.format}` : ''}
                     </span>
                   )}
                 </div>
-                <h1 className="text-2xl font-extrabold text-white">{ticket.movieTitle}</h1>
-                <p className="flex items-start gap-1.5 text-xs text-cinema-muted">
-                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cinema-accent" />
+                <h1 className="font-heading text-2xl font-bold text-cx-text">
+                  {ticket.movieTitle}
+                </h1>
+                <p className="flex items-start gap-1.5 text-xs text-cx-secondary">
+                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cx-blue-electric" />
                   <span>
                     {ticket.theatreName} — {ticket.theatreAddress}
                   </span>
@@ -138,59 +140,57 @@ export function DigitalTicketPage() {
               </div>
             </div>
 
-            {/* Ticket Details & QR Code */}
+            {/* Ticket Details & Contrasting QR Code */}
             <div className="grid gap-6 p-6 sm:grid-cols-12 sm:items-center">
               <div className="space-y-4 sm:col-span-7">
-                <div className="grid grid-cols-2 gap-4 text-sm">
+                <div className="grid grid-cols-2 gap-4 text-xs">
                   <div>
-                    <p className="text-xs uppercase tracking-wider text-cinema-muted">Date</p>
-                    <p className="mt-0.5 flex items-center gap-1.5 font-semibold text-white">
-                      <Calendar className="h-3.5 w-3.5 text-cinema-accent" />
+                    <p className="cx-label text-[10px]">Date</p>
+                    <p className="mt-1 flex items-center gap-1.5 font-mono font-semibold text-cx-text">
+                      <Calendar className="h-3.5 w-3.5 text-cx-blue-electric" />
                       {formatShowDate(ticket.showDate)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs uppercase tracking-wider text-cinema-muted">Showtime</p>
-                    <p className="mt-0.5 flex items-center gap-1.5 font-semibold text-white">
-                      <Clock className="h-3.5 w-3.5 text-cinema-accent" />
+                    <p className="cx-label text-[10px]">Showtime</p>
+                    <p className="mt-1 flex items-center gap-1.5 font-mono font-semibold text-cx-text">
+                      <Clock className="h-3.5 w-3.5 text-cx-blue-electric" />
                       {formatShowTime(ticket.startTime)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs uppercase tracking-wider text-cinema-muted">Screen</p>
-                    <p className="mt-0.5 font-semibold text-white">{ticket.screenName}</p>
+                    <p className="cx-label text-[10px]">Screen</p>
+                    <p className="mt-1 font-medium text-cx-text">{ticket.screenName}</p>
                   </div>
                   <div>
-                    <p className="text-xs uppercase tracking-wider text-cinema-muted">Seats</p>
-                    <p className="mt-0.5 font-mono font-bold text-white">
+                    <p className="cx-label text-[10px]">Seats</p>
+                    <p className="mt-1 font-mono text-sm font-bold text-cx-blue-soft">
                       {ticket.seatNumbers.join(', ')}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs uppercase tracking-wider text-cinema-muted">Ticket ID</p>
-                    <p className="mt-0.5 font-mono text-xs font-semibold text-zinc-200">
+                    <p className="cx-label text-[10px]">Ticket ID</p>
+                    <p className="mt-1 font-mono text-xs font-semibold text-cx-text">
                       {ticket.ticketCode || ticket.id}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs uppercase tracking-wider text-cinema-muted">
-                      Amount Paid
-                    </p>
-                    <p className="mt-0.5 font-bold text-white">
+                    <p className="cx-label text-[10px]">Amount Paid</p>
+                    <p className="mt-1 font-mono font-bold text-cx-text">
                       {formatCurrency(ticket.amountPaid, ticket.currency)}
                     </p>
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-cinema-border bg-cinema-elevated px-3.5 py-2.5 text-xs text-cinema-muted">
+                <div className="rounded-xl border border-[rgba(120,170,220,0.14)] bg-cx-app px-3.5 py-2.5 font-mono text-[11px] text-cx-secondary">
                   Booking Reference:{' '}
-                  <span className="font-mono font-semibold text-zinc-200">
+                  <span className="text-cx-text">
                     {ticket.bookingReference || ticket.bookingId}
                   </span>
                 </div>
               </div>
 
-              <div className="flex flex-col items-center justify-center rounded-2xl border border-cinema-border bg-cinema-elevated p-4 text-center sm:col-span-5">
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-[rgba(120,170,220,0.18)] bg-cx-app p-4 text-center sm:col-span-5">
                 {qrSrc ? (
                   <img
                     src={qrSrc}
@@ -198,21 +198,21 @@ export function DigitalTicketPage() {
                     className="h-44 w-44 rounded-xl bg-white p-2 object-contain"
                   />
                 ) : (
-                  <div className="flex h-44 w-44 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-700 bg-cinema-surface p-4 text-cinema-muted">
-                    <QrCode className="h-10 w-10 text-zinc-500" />
-                    <span className="text-xs">
+                  <div className="flex h-44 w-44 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[rgba(120,170,220,0.2)] bg-cx-surface p-4 text-cx-muted">
+                    <QrCode className="h-9 w-9" />
+                    <span className="text-[11px]">
                       QR image not provided by backend yet.
                     </span>
                   </div>
                 )}
-                <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-zinc-300">
-                  <ShieldCheck className="h-4 w-4 text-emerald-400" />
+                <p className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-cx-secondary">
+                  <ShieldCheck className="h-3.5 w-3.5 text-cx-success" />
                   Present at cinema entry
                 </p>
                 {ticket.verificationToken && (
                   <Link
                     to={`/verify/${encodeURIComponent(ticket.verificationToken)}`}
-                    className="mt-1.5 text-[11px] font-medium text-cinema-accent hover:underline"
+                    className="mt-1.5 text-[11px] font-semibold text-cx-blue-soft hover:underline"
                   >
                     Open verification page
                   </Link>
@@ -221,7 +221,7 @@ export function DigitalTicketPage() {
             </div>
 
             {/* Footer Actions */}
-            <div className="flex flex-wrap items-center gap-3 border-t border-cinema-border bg-cinema-surface px-6 py-4">
+            <div className="flex flex-wrap items-center gap-3 border-t border-[rgba(255,255,255,0.07)] bg-cx-surface px-6 py-4">
               <button
                 type="button"
                 disabled={isDownloading}
@@ -230,12 +230,12 @@ export function DigitalTicketPage() {
               >
                 {isDownloading ? (
                   <>
-                    <Spinner className="h-4 w-4 text-white" />
+                    <Spinner className="h-3.5 w-3.5 text-white" />
                     Downloading PDF...
                   </>
                 ) : (
                   <>
-                    <Download className="h-4 w-4" />
+                    <Download className="h-3.5 w-3.5" />
                     Download PDF Ticket
                   </>
                 )}
@@ -244,7 +244,7 @@ export function DigitalTicketPage() {
                 View Booking Details
               </Link>
               <Link to="/" className="cinema-btn-ghost">
-                <Home className="h-4 w-4" />
+                <Home className="h-3.5 w-3.5" />
                 Return Home
               </Link>
             </div>

@@ -6,3 +6,8 @@ dist-ssr
 .env.local
 .env.*.local
 coverage
+
+# Generated TypeScript build artifacts
+*.tsbuildinfo
+/vite.config.js
+/vite.config.d.ts

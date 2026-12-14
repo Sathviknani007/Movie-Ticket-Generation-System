@@ -1,6 +1,6 @@
 import React from 'react';
-import { Film, ShieldCheck, Ticket, Sparkles } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ShieldCheck, Ticket } from 'lucide-react';
+import { CinematixWordmark } from '../components/layout/Navbar';
 
 export function AuthLayout({
   title,
@@ -12,85 +12,64 @@ export function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-cinema-bg text-cinema-text lg:grid lg:grid-cols-12">
-      {/* Left cinematic brand panel */}
-      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-cinema-border bg-cinema-surface p-10 lg:col-span-5 lg:flex xl:p-14">
-        <div
-          className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-cinema-accent/15 blur-3xl"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute -bottom-24 right-0 h-80 w-80 rounded-full bg-amber-500/10 blur-3xl"
-          aria-hidden="true"
-        />
-
-        <div className="relative z-10">
-          <Link to="/" className="inline-flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-cinema-accent shadow-glow">
-              <Film className="h-6 w-6 text-white" />
-            </div>
-            <div>
-              <span className="text-xl font-extrabold tracking-tight text-white">
-                CineVault
-              </span>
-              <span className="block text-xs font-medium uppercase tracking-widest text-cinema-muted">
-                Cinema Ticketing
+    <div className="cinematix-stage flex items-center justify-center md:p-5 lg:p-9">
+      <div className="cinematix-blue-frame mx-auto w-full max-w-[1240px] md:rounded-[28px] md:p-4 lg:rounded-[32px] lg:p-7">
+        <div className="cinematix-app-shell grid min-h-screen overflow-hidden md:min-h-[650px] md:rounded-[22px] lg:grid-cols-12 lg:rounded-[26px]">
+          {/* Left Cinematix Intro Panel */}
+          <div className="hidden flex-col justify-between border-r border-[rgba(120,170,220,0.14)] bg-gradient-to-br from-[#0E1A2D] via-[#0B1423] to-[#0E1F38] p-10 lg:col-span-6 lg:flex xl:p-12">
+            <div className="flex items-center justify-between">
+              <CinematixWordmark />
+              <span className="rounded-full border border-[rgba(70,160,245,0.35)] bg-cx-action/15 px-3 py-1 text-[11px] font-semibold text-cx-blue-soft">
+                Member Portal
               </span>
             </div>
-          </Link>
 
-          <div className="mt-14 space-y-5">
-            <span className="inline-flex items-center gap-2 rounded-full border border-cinema-border bg-cinema-elevated px-3.5 py-1 text-xs font-medium text-zinc-300">
-              <Sparkles className="h-3.5 w-3.5 text-cinema-accent" />
-              Real-time seat selection & instant QR passes
-            </span>
-            <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-white xl:text-4xl">
-              Your front-row pass to every premiere.
-            </h1>
-            <p className="max-w-md text-sm leading-relaxed text-cinema-muted">
-              Browse theatres in your city, pick exact seats on live auditorium maps, pay
-              securely via Razorpay, and download verified PDF tickets in seconds.
-            </p>
-          </div>
-        </div>
-
-        <div className="relative z-10 space-y-4 border-t border-cinema-border pt-6">
-          <div className="flex items-start gap-3">
-            <Ticket className="mt-0.5 h-5 w-5 shrink-0 text-cinema-accent" />
-            <div>
-              <p className="text-sm font-semibold text-white">Verified Digital Tickets</p>
-              <p className="text-xs text-cinema-muted">
-                Every booking issues a tamper-proof QR code and downloadable PDF pass.
+            <div className="my-auto space-y-5 py-10">
+              <h1 className="font-heading text-3xl font-bold leading-tight text-cx-text xl:text-4xl">
+                Every seat, showtime, and digital pass in one place.
+              </h1>
+              <p className="max-w-md text-sm leading-relaxed text-cx-secondary">
+                Sign in to explore theatres in your city, pick seats on live auditorium layouts,
+                and unlock server-verified QR tickets.
               </p>
             </div>
-          </div>
-          <div className="flex items-start gap-3">
-            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
-            <div>
-              <p className="text-sm font-semibold text-white">Protected Sessions</p>
-              <p className="text-xs text-cinema-muted">
-                Secure HttpOnly cookie authentication and server-verified Razorpay checkout.
-              </p>
+
+            <div className="grid grid-cols-2 gap-4 border-t border-[rgba(255,255,255,0.07)] pt-6">
+              <div className="flex items-start gap-2.5">
+                <Ticket className="mt-0.5 h-4 w-4 shrink-0 text-cx-blue-electric" />
+                <div>
+                  <p className="text-xs font-semibold text-cx-text">Instant QR &amp; PDF</p>
+                  <p className="mt-0.5 text-[11px] text-cx-muted">
+                    Backend-verified digital cinema tickets.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-cx-success" />
+                <div>
+                  <p className="text-xs font-semibold text-cx-text">Cookie Security</p>
+                  <p className="mt-0.5 text-[11px] text-cx-muted">
+                    Protected HttpOnly JWT sessions.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* Right form panel */}
-      <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10 sm:px-6 lg:col-span-7 lg:px-12">
-        <div className="mb-8 flex items-center gap-3 lg:hidden">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cinema-accent shadow-glow">
-            <Film className="h-5 w-5 text-white" />
-          </div>
-          <span className="text-xl font-extrabold tracking-tight text-white">CineVault</span>
-        </div>
+          {/* Right Form Panel */}
+          <div className="flex flex-col justify-center px-6 py-10 sm:px-12 lg:col-span-6">
+            <div className="mb-8 flex items-center justify-between lg:hidden">
+              <CinematixWordmark />
+            </div>
 
-        <div className="cinema-card w-full max-w-md p-6 sm:p-8">
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold tracking-tight text-white">{title}</h2>
-            <p className="mt-1.5 text-sm text-cinema-muted">{subtitle}</p>
+            <div className="cinema-card mx-auto w-full max-w-md p-6 sm:p-8">
+              <div className="mb-6 border-b border-[rgba(255,255,255,0.07)] pb-4">
+                <h2 className="font-heading text-2xl font-bold text-cx-text">{title}</h2>
+                <p className="mt-1 text-xs text-cx-secondary">{subtitle}</p>
+              </div>
+              {children}
+            </div>
           </div>
-          {children}
         </div>
       </div>
     </div>

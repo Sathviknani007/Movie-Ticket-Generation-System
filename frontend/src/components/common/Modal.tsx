@@ -33,7 +33,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#05090F]/80 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
@@ -42,22 +42,22 @@ export function Modal({
       }}
     >
       <div
-        className={`w-full ${maxWidthClass} rounded-2xl border border-cinema-border bg-cinema-surface shadow-card`}
+        className={`animate-cx-in w-full ${maxWidthClass} rounded-2xl border border-[rgba(120,170,220,0.22)] bg-cx-surface shadow-app`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-cinema-border px-6 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-[rgba(120,170,220,0.14)] px-6 py-4">
           <div>
-            <h2 id="modal-title" className="text-lg font-bold text-cinema-text">
+            <h2 id="modal-title" className="font-heading text-lg font-bold text-cx-text">
               {title}
             </h2>
-            {description && <p className="mt-1 text-sm text-cinema-muted">{description}</p>}
+            {description && <p className="mt-1 text-xs text-cx-secondary">{description}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-cinema-elevated hover:text-white"
+            className="cx-icon-btn h-8 w-8"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
         <div className="p-6">{children}</div>
