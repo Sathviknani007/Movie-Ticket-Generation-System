@@ -1,0 +1,245 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { useNavigate } from 'react-router-dom';
+import { LogOut, Mail, MapPin, Phone, Save, User } from 'lucide-react';
+import { MainLayout } from '../../layouts/MainLayout';
+import { customerService } from '../../services/customerService';
+import { extractApiError } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
+import { Skeleton } from '../../components/common/Skeleton';
+import { ErrorState } from '../../components/common/States';
+import { Spinner } from '../../components/common/Spinner';
+
+const profileSchema = z.object({
+  fullName: z.string().trim().min(2, 'Full name must be at least 2 characters'),
+  email: z.string().trim().email('Enter a valid email address'),
+  phone: z
+    .string()
+    .trim()
+    .optional()
+    .refine((v) => !v || /^[+\d\s()-]{7,20}$/.test(v), 'Enter a valid phone number'),
+  preferredCity: z.string().trim().optional(),
+  preferredArea: z.string().trim().optional(),
+});
+
+type ProfileFormValues = z.infer<typeof profileSchema>;
+
+export function ProfilePage() {
+  const { setCustomer, logout } = useAuth();
+  const { showToast } = useToast();
+  const navigate = useNavigate();
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileSchema),
+  });
+
+  const loadProfile = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      const profile = await customerService.getProfile();
+      setCustomer(profile);
+      reset({
+        fullName: profile.fullName || '',
+        email: profile.email || '',
+        phone: profile.phone || '',
+        preferredCity: profile.preferredCity || '',
+        preferredArea: profile.preferredArea || '',
+      });
+    } catch (err) {
+      setLoadError(extractApiError(err, 'Unable to load your profile.').message);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [reset, setCustomer]);
+
+  useEffect(() => {
+    void loadProfile();
+  }, [loadProfile]);
+
+  const onSubmit = async (values: ProfileFormValues) => {
+    try {
+      const updated = await customerService.updateProfile({
+        fullName: values.fullName.trim(),
+        email: values.email.trim(),
+        phone: values.phone?.trim() || undefined,
+        preferredCity: values.preferredCity?.trim() || undefined,
+        preferredArea: values.preferredArea?.trim() || undefined,
+      });
+      setCustomer(updated);
+      showToast('Profile updated successfully.', 'success');
+    } catch (err) {
+      const apiErr = extractApiError(err, 'Unable to update profile.');
+      if (apiErr.fieldErrors) {
+        for (const [field, msg] of Object.entries(apiErr.fieldErrors)) {
+          if (
+            field === 'fullName' ||
+            field === 'email' ||
+            field === 'phone' ||
+            field === 'preferredCity' ||
+            field === 'preferredArea'
+          ) {
+            setError(field, { message: msg });
+          }
+        }
+      }
+      showToast(apiErr.message, 'error');
+    }
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    showToast('Signed out successfully.', 'info');
+    navigate('/login');
+  };
+
+  return (
+    <MainLayout>
+      <div className="cinema-container max-w-2xl space-y-6 py-8">
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-tight text-white">Customer Profile</h1>
+          <p className="mt-1 text-sm text-cinema-muted">
+            Manage your contact information and default booking city.
+          </p>
+        </div>
+
+        {isLoading ? (
+          <Skeleton className="h-96 w-full rounded-2xl" />
+        ) : loadError ? (
+          <ErrorState message={loadError} onRetry={() => void loadProfile()} />
+        ) : (
+          <form onSubmit={handleSubmit(onSubmit)} noValidate className="cinema-card space-y-5 p-6 sm:p-8">
+            <div>
+              <label htmlFor="profile-fullName" className="mb-1.5 block text-sm font-medium text-zinc-200">
+                Full Name
+              </label>
+              <div className="relative">
+                <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+                <input
+                  id="profile-fullName"
+                  type="text"
+                  className="cinema-input pl-10"
+                  {...register('fullName')}
+                />
+              </div>
+              {errors.fullName && (
+                <p className="mt-1.5 text-xs text-red-400">{errors.fullName.message}</p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="profile-email" className="mb-1.5 block text-sm font-medium text-zinc-200">
+                Email Address
+              </label>
+              <div className="relative">
+                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+                <input
+                  id="profile-email"
+                  type="email"
+                  className="cinema-input pl-10"
+                  {...register('email')}
+                />
+              </div>
+              {errors.email && (
+                <p className="mt-1.5 text-xs text-red-400">{errors.email.message}</p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="profile-phone" className="mb-1.5 block text-sm font-medium text-zinc-200">
+                Phone Number (Optional)
+              </label>
+              <div className="relative">
+                <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+                <input
+                  id="profile-phone"
+                  type="tel"
+                  placeholder="+91 98765 43210"
+                  className="cinema-input pl-10"
+                  {...register('phone')}
+                />
+              </div>
+              {errors.phone && (
+                <p className="mt-1.5 text-xs text-red-400">{errors.phone.message}</p>
+              )}
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="profile-preferredCity"
+                  className="mb-1.5 block text-sm font-medium text-zinc-200"
+                >
+                  Preferred City
+                </label>
+                <div className="relative">
+                  <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+                  <input
+                    id="profile-preferredCity"
+                    type="text"
+                    placeholder="Hyderabad"
+                    className="cinema-input pl-10"
+                    {...register('preferredCity')}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="profile-preferredArea"
+                  className="mb-1.5 block text-sm font-medium text-zinc-200"
+                >
+                  Preferred Area
+                </label>
+                <input
+                  id="profile-preferredArea"
+                  type="text"
+                  placeholder="Banjara Hills"
+                  className="cinema-input"
+                  {...register('preferredArea')}
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-cinema-border pt-5">
+              <button
+                type="button"
+                onClick={() => void handleLogout()}
+                className="cinema-btn-ghost border border-red-500/30 text-red-400 hover:bg-red-500/10"
+              >
+                <LogOut className="h-4 w-4" />
+                Logout
+              </button>
+
+              <button type="submit" disabled={isSubmitting} className="cinema-btn-primary">
+                {isSubmitting ? (
+                  <>
+                    <Spinner className="h-4 w-4 text-white" />
+                    Updating...
+                  </>
+                ) : (
+                  <>
+                    <Save className="h-4 w-4" />
+                    Update Profile
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </MainLayout>
+  );
+}
