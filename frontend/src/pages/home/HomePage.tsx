@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Building2, ChevronRight, Clapperboard, Flame, MapPin, Sparkles, TrendingUp } from 'lucide-react';
 import { MainLayout } from '../../layouts/MainLayout';
 import { movieService } from '../../services/movieService';
+import { showService } from '../../services/showService';
 import { theatreService } from '../../services/theatreService';
 import { extractApiError } from '../../services/api';
 import { useLocationContext } from '../../context/LocationContext';
@@ -47,22 +48,55 @@ export function HomePage() {
     setMoviesError(null);
     try {
       const city = selectedLocation?.city;
-      const [trendingRes, popularRes, nowRes, upcomingRes] = await Promise.all([
-        movieService.getTrending(city),
-        movieService.getPopular(city),
-        movieService.getMovies({ status: 'NOW_SHOWING', city, area: selectedLocation?.area }),
-        movieService.getMovies({ status: 'UPCOMING', city }),
+      const showsPromise =
+        typeof showService?.getShows === 'function'
+          ? showService.getShows({ city }).catch(() => [])
+          : Promise.resolve([]);
+
+      let catalogError: unknown = null;
+      const [trendingRes, popularRes, showsRes] = await Promise.all([
+        movieService.getTrending(city).catch((err) => {
+          catalogError = err;
+          return [] as Movie[];
+        }),
+        movieService.getPopular(city).catch((err) => {
+          if (!catalogError) catalogError = err;
+          return [] as Movie[];
+        }),
+        showsPromise,
       ]);
+
+      // Build Now Showing movies from active scheduled shows so users can book seeded shows directly
+      const nowMap = new Map<string, Movie>();
+      for (const show of showsRes) {
+        if (!show.movieId || nowMap.has(show.movieId)) continue;
+        nowMap.set(show.movieId, {
+          id: show.movieId,
+          tmdbId: Number(show.movieId) || undefined,
+          title: show.movieTitle || 'Featured Screening',
+          overview: `Now playing at ${show.theatreName}${show.theatreCity ? `, ${show.theatreCity}` : ''}.`,
+          posterUrl: show.moviePosterUrl || '',
+          genres: [],
+          releaseDate: show.showDate || '',
+          language: show.language,
+          status: 'NOW_SHOWING',
+        });
+      }
+
+      if (catalogError && trendingRes.length === 0 && popularRes.length === 0 && nowMap.size === 0) {
+        throw catalogError;
+      }
+
       setTrending(trendingRes);
       setPopular(popularRes);
-      setNowShowing(nowRes);
-      setUpcoming(upcomingRes);
+      setNowShowing(nowMap.size > 0 ? Array.from(nowMap.values()) : popularRes);
+      setUpcoming([]);
     } catch (err) {
       setMoviesError(extractApiError(err, 'Unable to load movies right now.').message);
     } finally {
       setIsLoadingMovies(false);
     }
-  }, [selectedLocation?.city, selectedLocation?.area]);
+  }, [selectedLocation?.city]);
 
   const loadTheatresForLocation = useCallback(async () => {
     if (!selectedLocation?.city) {

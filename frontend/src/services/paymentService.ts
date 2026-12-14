@@ -1,26 +1,54 @@
 import api, { unwrapData } from './api';
 import type {
   ApiEnvelope,
-  CreatePaymentOrderRequest,
-  PaymentOrderResponse,
-  VerifyPaymentRequest,
-  VerifyPaymentResponse,
+  InitiatePaymentRequest,
+  InitiatePaymentResponse,
+  PaymentDetailsResponse,
+  ProcessPaymentRequest,
+  ProcessPaymentResponse,
 } from '../types';
 
 export const paymentService = {
-  async createPaymentOrder(payload: CreatePaymentOrderRequest): Promise<PaymentOrderResponse> {
-    const response = await api.post<PaymentOrderResponse | ApiEnvelope<PaymentOrderResponse>>(
-      '/payments/orders',
-      payload,
-    );
-    return unwrapData(response.data);
+  async initiatePayment(payload: InitiatePaymentRequest): Promise<InitiatePaymentResponse> {
+    const numericId = Number(payload.bookingId);
+    const response = await api.post<
+      InitiatePaymentResponse | ApiEnvelope<InitiatePaymentResponse>
+    >('/payments/initiate', {
+      bookingId: Number.isNaN(numericId) ? payload.bookingId : numericId,
+    });
+    const data = unwrapData(response.data);
+    return {
+      ...data,
+      paymentId: String(data.paymentId),
+      bookingId: String(data.bookingId),
+    };
   },
 
-  async verifyPayment(payload: VerifyPaymentRequest): Promise<VerifyPaymentResponse> {
-    const response = await api.post<VerifyPaymentResponse | ApiEnvelope<VerifyPaymentResponse>>(
-      '/payments/verify',
-      payload,
-    );
-    return unwrapData(response.data);
+  async processPayment(
+    paymentId: string,
+    payload: ProcessPaymentRequest,
+  ): Promise<ProcessPaymentResponse> {
+    const response = await api.post<
+      ProcessPaymentResponse | ApiEnvelope<ProcessPaymentResponse>
+    >(`/payments/${paymentId}/process`, payload);
+    const data = unwrapData(response.data);
+    return {
+      ...data,
+      paymentId: String(data.paymentId),
+      bookingId: String(data.bookingId),
+      ticketId: data.ticketId !== undefined && data.ticketId !== null ? String(data.ticketId) : undefined,
+    };
+  },
+
+  async getPayment(paymentId: string): Promise<PaymentDetailsResponse> {
+    const response = await api.get<
+      PaymentDetailsResponse | ApiEnvelope<PaymentDetailsResponse>
+    >(`/payments/${paymentId}`);
+    const data = unwrapData(response.data);
+    return {
+      ...data,
+      paymentId: String(data.paymentId),
+      bookingId: String(data.bookingId),
+    };
   },
 };

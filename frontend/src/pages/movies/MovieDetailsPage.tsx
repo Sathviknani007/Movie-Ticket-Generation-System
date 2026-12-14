@@ -45,8 +45,9 @@ export function MovieDetailsPage() {
   const { selectedLocation, openLocationModal } = useLocationContext();
 
   const [selectedDate, setSelectedDate] = useState<string>(() => toIsoDateString(new Date()));
+  const [showAllDates, setShowAllDates] = useState<boolean>(false);
   const [movie, setMovie] = useState<Movie | null>(null);
-  const [shows, setShows] = useState<Show[]>([]);
+  const [allShows, setAllShows] = useState<Show[]>([]);
 
   const [isLoadingMovie, setIsLoadingMovie] = useState(true);
   const [movieError, setMovieError] = useState<string | null>(null);
@@ -77,15 +78,22 @@ export function MovieDetailsPage() {
         movieId,
         city: selectedLocation?.city,
         area: selectedLocation?.area,
-        date: selectedDate,
       });
-      setShows(data);
+      setAllShows(data);
+      const todayStr = toIsoDateString(new Date());
+      if (data.length > 0 && !data.some((s) => s.showDate === todayStr)) {
+        const sortedDates = Array.from(new Set(data.map((s) => s.showDate).filter(Boolean))).sort();
+        if (sortedDates[0]) {
+          setSelectedDate(sortedDates[0]);
+          setShowAllDates(false);
+        }
+      }
     } catch (err) {
       setShowsError(extractApiError(err, 'Unable to load showtimes for this movie.').message);
     } finally {
       setIsLoadingShows(false);
     }
-  }, [movieId, selectedLocation?.city, selectedLocation?.area, selectedDate]);
+  }, [movieId, selectedLocation?.city, selectedLocation?.area]);
 
   useEffect(() => {
     void loadMovie();
@@ -94,6 +102,11 @@ export function MovieDetailsPage() {
   useEffect(() => {
     void loadShows();
   }, [loadShows]);
+
+  const shows = useMemo(() => {
+    if (showAllDates) return allShows;
+    return allShows.filter((s) => !s.showDate || s.showDate === selectedDate);
+  }, [allShows, selectedDate, showAllDates]);
 
   const groupedByTheatre = useMemo<TheatreShowGroup[]>(() => {
     const map = new Map<string, TheatreShowGroup>();
@@ -321,7 +334,30 @@ export function MovieDetailsPage() {
             </button>
           </div>
 
-          <DateSelector selectedDate={selectedDate} onChange={setSelectedDate} />
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="flex-1">
+              <DateSelector
+                selectedDate={selectedDate}
+                onChange={(d) => {
+                  setSelectedDate(d);
+                  setShowAllDates(false);
+                }}
+              />
+            </div>
+            {allShows.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowAllDates((prev) => !prev)}
+                className={`shrink-0 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                  showAllDates
+                    ? 'border-cx-focus bg-cx-action text-white shadow-blueGlow'
+                    : 'border-[rgba(120,170,220,0.16)] bg-cx-surface text-cx-secondary hover:text-cx-text'
+                }`}
+              >
+                All Upcoming ({allShows.length})
+              </button>
+            )}
+          </div>
 
           {isLoadingShows ? (
             <div className="space-y-4">

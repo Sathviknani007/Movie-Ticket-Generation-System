@@ -156,10 +156,14 @@ export function ProfilePage() {
                 <input
                   id="profile-email"
                   type="email"
+                  disabled
                   className="cinema-input pl-10"
                   {...register('email')}
                 />
               </div>
+              <p className="mt-1 text-[11px] text-cx-muted">
+                Registered account email is managed by authentication.
+              </p>
               {errors.email && (
                 <p className="mt-1.5 text-xs text-cx-error">{errors.email.message}</p>
               )}

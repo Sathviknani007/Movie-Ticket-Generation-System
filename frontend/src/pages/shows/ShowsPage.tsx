@@ -25,9 +25,12 @@ export function ShowsPage() {
   const theatreIdParam = searchParams.get('theatreId') || undefined;
   const movieIdParam = searchParams.get('movieId') || undefined;
 
-  const [selectedDate, setSelectedDate] = useState<string>(() => toIsoDateString(new Date()));
+  const [selectedDate, setSelectedDate] = useState<string>(
+    () => searchParams.get('date') || toIsoDateString(new Date()),
+  );
+  const [showAllDates, setShowAllDates] = useState<boolean>(false);
   const [theatre, setTheatre] = useState<Theatre | null>(null);
-  const [shows, setShows] = useState<Show[]>([]);
+  const [allShows, setAllShows] = useState<Show[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -41,22 +44,44 @@ export function ShowsPage() {
           movieId: movieIdParam,
           city: theatreIdParam ? undefined : selectedLocation?.city,
           area: theatreIdParam ? undefined : selectedLocation?.area,
-          date: selectedDate,
         }),
         theatreIdParam ? theatreService.getTheatreById(theatreIdParam) : Promise.resolve(null),
       ]);
-      setShows(showsRes);
+      setAllShows(showsRes);
       setTheatre(theatreRes);
+
+      const requestedDate = searchParams.get('date');
+      const targetDate = requestedDate || toIsoDateString(new Date());
+      if (!requestedDate && showsRes.length > 0 && !showsRes.some((s) => s.showDate === targetDate)) {
+        const sortedDates = Array.from(
+          new Set(showsRes.map((s) => s.showDate).filter(Boolean)),
+        ).sort();
+        if (sortedDates[0]) {
+          setSelectedDate(sortedDates[0]);
+          setShowAllDates(false);
+        }
+      }
     } catch (err) {
       setError(extractApiError(err, 'Unable to load shows.').message);
     } finally {
       setIsLoading(false);
     }
-  }, [theatreIdParam, movieIdParam, selectedLocation?.city, selectedLocation?.area, selectedDate]);
+  }, [
+    theatreIdParam,
+    movieIdParam,
+    selectedLocation?.city,
+    selectedLocation?.area,
+    searchParams,
+  ]);
 
   useEffect(() => {
     void loadData();
   }, [loadData]);
+
+  const shows = useMemo(() => {
+    if (showAllDates) return allShows;
+    return allShows.filter((s) => !s.showDate || s.showDate === selectedDate);
+  }, [allShows, selectedDate, showAllDates]);
 
   const groupedShows = useMemo(() => {
     const groups = new Map<
@@ -109,7 +134,30 @@ export function ShowsPage() {
           )}
         </div>
 
-        <DateSelector selectedDate={selectedDate} onChange={setSelectedDate} />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="flex-1">
+            <DateSelector
+              selectedDate={selectedDate}
+              onChange={(d) => {
+                setSelectedDate(d);
+                setShowAllDates(false);
+              }}
+            />
+          </div>
+          {allShows.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowAllDates((prev) => !prev)}
+              className={`shrink-0 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                showAllDates
+                  ? 'border-cx-focus bg-cx-action text-white shadow-blueGlow'
+                  : 'border-[rgba(120,170,220,0.16)] bg-cx-surface text-cx-secondary hover:text-cx-text'
+              }`}
+            >
+              All Upcoming ({allShows.length})
+            </button>
+          )}
+        </div>
 
         {isLoading ? (
           <div className="space-y-4">

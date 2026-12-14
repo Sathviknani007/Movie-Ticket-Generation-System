@@ -84,12 +84,12 @@ export function BookingConfirmationPage() {
             </div>
             <div>
               <h1 className="font-heading text-2xl font-bold text-cx-text">
-                {booking.status === 'PENDING_PAYMENT'
+                {booking.status === 'PENDING' || booking.status === 'PENDING_PAYMENT'
                   ? 'Payment Pending Verification'
                   : `Booking Status: ${booking.status}`}
               </h1>
               <p className="mt-2 text-xs text-cx-secondary">
-                {booking.status === 'PENDING_PAYMENT'
+                {booking.status === 'PENDING' || booking.status === 'PENDING_PAYMENT'
                   ? 'This booking has not been confirmed by payment verification yet.'
                   : 'This booking is not in a confirmed state, so no ticket has been issued.'}
               </p>
@@ -103,7 +103,7 @@ export function BookingConfirmationPage() {
                 <RefreshCw className="h-3.5 w-3.5" />
                 Refresh Status
               </button>
-              {booking.status === 'PENDING_PAYMENT' && (
+              {(booking.status === 'PENDING' || booking.status === 'PENDING_PAYMENT') && (
                 <Link
                   to={`/checkout?bookingId=${encodeURIComponent(booking.id)}`}
                   className="cinema-btn-primary"

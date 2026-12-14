@@ -20,34 +20,50 @@ import { bookingService } from '../../services/bookingService';
 import { paymentService } from '../../services/paymentService';
 import { extractApiError } from '../../services/api';
 import { useBookingContext } from '../../context/BookingContext';
-import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import type { Booking } from '../../types';
+import type {
+  Booking,
+  BookingStatus,
+  InitiatePaymentResponse,
+  MockPaymentMethod,
+} from '../../types';
 import { formatCurrency, formatShowDate, formatShowTime } from '../../utils/format';
-import { openRazorpayCheckout, RazorpaySuccessPayload } from '../../utils/razorpay';
 import { Skeleton } from '../../components/common/Skeleton';
 import { EmptyState, ErrorState } from '../../components/common/States';
 import { Spinner } from '../../components/common/Spinner';
 
+function isPendingBooking(status?: BookingStatus): boolean {
+  return status === 'PENDING' || status === 'PENDING_PAYMENT';
+}
+
+const PAYMENT_METHOD_LABELS: Record<
+  MockPaymentMethod,
+  { label: string; subtitle: string; icon: 'upi' | 'card' | 'net' }
+> = {
+  MOCK_UPI: { label: 'Mock UPI', subtitle: 'Instant simulated UPI approval', icon: 'upi' },
+  MOCK_CARD: { label: 'Mock Card', subtitle: 'Simulated credit / debit card', icon: 'card' },
+  MOCK_NETBANKING: { label: 'Mock NetBanking', subtitle: 'Simulated bank transfer', icon: 'net' },
+};
+
 export function CheckoutPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { customer } = useAuth();
   const { currentBooking, setCurrentBooking, setPaymentStatus } = useBookingContext();
   const { showToast } = useToast();
 
   const bookingIdParam = searchParams.get('bookingId') || currentBooking?.id;
 
   const [booking, setBooking] = useState<Booking | null>(currentBooking);
+  const [paymentSession, setPaymentSession] = useState<InitiatePaymentResponse | null>(null);
+  const [selectedMethod, setSelectedMethod] = useState<MockPaymentMethod>('MOCK_UPI');
   const [isLoadingBooking, setIsLoadingBooking] = useState<boolean>(Boolean(bookingIdParam));
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [isInitiatingPayment, setIsInitiatingPayment] = useState(false);
-  const [isVerifyingPayment, setIsVerifyingPayment] = useState(false);
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
 
-  const verificationInFlightRef = useRef(false);
+  const processingInFlightRef = useRef(false);
 
   const loadBooking = useCallback(
     async (id: string) => {
@@ -81,7 +97,7 @@ export function CheckoutPage() {
   }, [booking, navigate]);
 
   useEffect(() => {
-    if (!booking?.expiresAt || booking.status !== 'PENDING_PAYMENT') {
+    if (!booking?.expiresAt || !isPendingBooking(booking.status)) {
       setSecondsLeft(null);
       return;
     }
@@ -99,7 +115,7 @@ export function CheckoutPage() {
   const isExpired = useMemo(
     () =>
       booking?.status === 'EXPIRED' ||
-      (typeof secondsLeft === 'number' && secondsLeft <= 0 && booking?.status === 'PENDING_PAYMENT'),
+      (typeof secondsLeft === 'number' && secondsLeft <= 0 && isPendingBooking(booking?.status)),
     [booking?.status, secondsLeft],
   );
 
@@ -109,115 +125,67 @@ export function CheckoutPage() {
     return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
   };
 
-  const handleVerifyPayment = async (
-    targetBookingId: string,
-    payload: RazorpaySuccessPayload,
-  ) => {
-    if (verificationInFlightRef.current) return;
-    verificationInFlightRef.current = true;
-    setIsVerifyingPayment(true);
+  const handlePayNow = async (outcome: 'SUCCESS' | 'FAILED' = 'SUCCESS') => {
+    if (!booking || isExpired || processingInFlightRef.current) return;
+
+    processingInFlightRef.current = true;
+    setIsProcessingPayment(true);
     setPaymentError(null);
 
     try {
-      const verifyRes = await paymentService.verifyPayment({
-        bookingId: targetBookingId,
-        razorpayOrderId: payload.razorpay_order_id,
-        razorpayPaymentId: payload.razorpay_payment_id,
-        razorpaySignature: payload.razorpay_signature,
+      const initiated =
+        paymentSession && paymentSession.bookingId === booking.id
+          ? paymentSession
+          : await paymentService.initiatePayment({ bookingId: booking.id });
+
+      setPaymentSession(initiated);
+
+      const processed = await paymentService.processPayment(initiated.paymentId, {
+        outcome,
+        paymentMethod: selectedMethod,
+        ...(outcome === 'FAILED' ? { failureReason: 'Simulated failure by customer' } : {}),
       });
 
-      setPaymentStatus(verifyRes.paymentStatus);
+      setPaymentStatus(processed.paymentStatus);
 
-      const confirmedBooking = await bookingService.getBookingById(targetBookingId);
-      setBooking(confirmedBooking);
-      setCurrentBooking(confirmedBooking);
+      const freshBooking = await bookingService.getBookingById(booking.id);
+      setBooking(freshBooking);
+      setCurrentBooking(freshBooking);
 
-      if (confirmedBooking.status === 'CONFIRMED') {
-        showToast('Payment verified and booking confirmed!', 'success');
-        navigate(`/booking/confirmation/${confirmedBooking.id}`, { replace: true });
-      } else if (confirmedBooking.status === 'PENDING_PAYMENT') {
+      if (freshBooking.status === 'CONFIRMED') {
+        showToast('Payment processed and booking confirmed!', 'success');
+        navigate(`/booking/confirmation/${freshBooking.id}`, { replace: true });
+      } else if (outcome === 'FAILED' || processed.paymentStatus === 'FAILED') {
+        // Clear stale failed payment session so a fresh retry initiates a new payment if needed
+        setPaymentSession(null);
         setPaymentError(
-          'Your payment is still pending confirmation from the bank. Click "Check Booking Status" to refresh.',
+          processed.message ||
+            'Mock payment failed. You can retry while your seat hold is still active.',
         );
+        showToast('Payment failed. Please retry.', 'error');
       } else {
         setPaymentError(
-          verifyRes.message ||
-            `Booking is currently in ${confirmedBooking.status} state. Please retry or contact support.`,
+          processed.message ||
+            `Booking is currently in ${freshBooking.status} state. Click "Check Booking Status" to refresh.`,
         );
       }
     } catch (err) {
-      const apiErr = extractApiError(
-        err,
-        'Server payment verification failed. Please check booking status before retrying.',
-      );
-      setPaymentError(apiErr.message);
-      showToast(apiErr.message, 'error');
-    } finally {
-      verificationInFlightRef.current = false;
-      setIsVerifyingPayment(false);
-    }
-  };
-
-  const handlePayNow = async () => {
-    if (!booking || isExpired || isInitiatingPayment || isVerifyingPayment) return;
-
-    setIsInitiatingPayment(true);
-    setPaymentError(null);
-
-    try {
-      const order = await paymentService.createPaymentOrder({ bookingId: booking.id });
-      const amountSubunits = order.amountInPaise ?? order.amount;
-
-      await openRazorpayCheckout(
-        {
-          key: order.razorpayKeyId,
-          amount: amountSubunits,
-          currency: order.currency || booking.currency || 'INR',
-          name: 'Cinematix',
-          description:
-            order.description ||
-            `${booking.movieTitle} · ${booking.seats.map((s) => s.seatNumber).join(', ')}`,
-          order_id: order.razorpayOrderId,
-          prefill: {
-            name: order.prefill?.name || customer?.fullName,
-            email: order.prefill?.email || customer?.email,
-            contact: order.prefill?.contact || customer?.phone,
-          },
-          theme: {
-            color: '#168FF0',
-          },
-          modal: {
-            ondismiss: () => {
-              setPaymentError(
-                'Checkout was closed before completing payment. You can retry while your seat reservation is active.',
-              );
-            },
-          },
-          handler: (response) => {
-            void handleVerifyPayment(booking.id, response);
-          },
-        },
-        (failure) => {
-          const reason =
-            failure.error?.description ||
-            failure.error?.reason ||
-            'Payment failed in Razorpay checkout.';
-          setPaymentStatus('FAILED');
-          setPaymentError(`${reason} Please try again or choose another payment method.`);
-          showToast('Payment failed. Please retry.', 'error');
-        },
-      );
-    } catch (err) {
-      const apiErr = extractApiError(err, 'Unable to initiate Razorpay payment order.');
+      const apiErr = extractApiError(err, 'Unable to process payment. Please try again.');
+      setPaymentSession(null);
       if (apiErr.status === 409 || apiErr.status === 410) {
         await loadBooking(booking.id);
       }
       setPaymentError(apiErr.message);
       showToast(apiErr.message, 'error');
     } finally {
-      setIsInitiatingPayment(false);
+      processingInFlightRef.current = false;
+      setIsProcessingPayment(false);
     }
   };
+
+  const availableOptions: MockPaymentMethod[] = paymentSession?.availablePaymentOptions?.length
+    ? paymentSession.availablePaymentOptions
+    : ['MOCK_UPI', 'MOCK_CARD', 'MOCK_NETBANKING'];
 
   return (
     <MainLayout>
@@ -265,7 +233,7 @@ export function CheckoutPage() {
           />
         ) : (
           <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-            {/* LEFT: Booking Info + Razorpay Checkout Methods */}
+            {/* LEFT: Booking Info + Mock Payment Gateway Options */}
             <div className="space-y-6 lg:col-span-7">
               <div className="cinema-card p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(255,255,255,0.07)] pb-4">
@@ -327,7 +295,7 @@ export function CheckoutPage() {
                         Reserved Seats ({booking.seats.length})
                       </p>
                       <p className="mt-1 font-mono text-xs font-semibold text-cx-text">
-                        {booking.seats.map((s) => `${s.seatNumber} (${s.category})`).join(', ')}
+                        {booking.seats.map((s) => s.seatNumber).join(', ')}
                       </p>
                     </div>
                   </div>
@@ -337,32 +305,52 @@ export function CheckoutPage() {
               <div className="cinema-card space-y-4 p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-heading text-base font-bold text-cx-text">
-                    Payment via Razorpay Checkout
+                    Select Payment Method
                   </h2>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(54,201,143,0.35)] bg-[rgba(54,201,143,0.1)] px-2.5 py-0.5 text-[11px] font-semibold text-cx-success">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(70,160,245,0.35)] bg-cx-action/15 px-2.5 py-0.5 text-[11px] font-semibold text-cx-blue-soft">
                     <ShieldCheck className="h-3.5 w-3.5" />
-                    Server Verified
+                    Demo Mock Gateway
                   </span>
                 </div>
 
                 <p className="text-xs leading-relaxed text-cx-secondary">
-                  Clicking pay opens Razorpay Standard Web Checkout supporting UPI, cards, and net
-                  banking. Sensitive payment details are never stored on the frontend.
+                  {paymentSession?.notice ||
+                    'Mock payment gateway for development and demonstration. Amounts are calculated server-side from your reserved seats.'}
                 </p>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <div className="flex items-center gap-2.5 rounded-xl border border-[rgba(120,170,220,0.14)] bg-cx-app p-3 text-xs font-medium text-cx-text">
-                    <Smartphone className="h-4 w-4 text-cx-blue-electric" />
-                    <span>UPI / QR Apps</span>
-                  </div>
-                  <div className="flex items-center gap-2.5 rounded-xl border border-[rgba(120,170,220,0.14)] bg-cx-app p-3 text-xs font-medium text-cx-text">
-                    <CreditCard className="h-4 w-4 text-cx-blue-electric" />
-                    <span>Credit &amp; Debit</span>
-                  </div>
-                  <div className="flex items-center gap-2.5 rounded-xl border border-[rgba(120,170,220,0.14)] bg-cx-app p-3 text-xs font-medium text-cx-text">
-                    <Building className="h-4 w-4 text-cx-blue-electric" />
-                    <span>Net Banking</span>
-                  </div>
+                  {availableOptions.map((method) => {
+                    const meta = PAYMENT_METHOD_LABELS[method] || {
+                      label: method,
+                      subtitle: 'Simulated payment',
+                      icon: 'card',
+                    };
+                    const active = selectedMethod === method;
+                    return (
+                      <button
+                        key={method}
+                        type="button"
+                        onClick={() => setSelectedMethod(method)}
+                        className={`flex flex-col items-start gap-1.5 rounded-xl border p-3.5 text-left transition-all ${
+                          active
+                            ? 'border-cx-focus bg-[#133A68] text-white shadow-blueGlow'
+                            : 'border-[rgba(120,170,220,0.16)] bg-cx-app text-cx-secondary hover:border-[rgba(70,160,245,0.35)] hover:text-cx-text'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 text-xs font-semibold">
+                          {meta.icon === 'upi' ? (
+                            <Smartphone className="h-4 w-4 text-cx-blue-electric" />
+                          ) : meta.icon === 'net' ? (
+                            <Building className="h-4 w-4 text-cx-blue-electric" />
+                          ) : (
+                            <CreditCard className="h-4 w-4 text-cx-blue-electric" />
+                          )}
+                          <span>{meta.label}</span>
+                        </div>
+                        <span className="text-[11px] opacity-80">{meta.subtitle}</span>
+                      </button>
+                    );
+                  })}
                 </div>
 
                 {paymentError && (
@@ -387,10 +375,10 @@ export function CheckoutPage() {
                   </div>
                 )}
 
-                {isVerifyingPayment && (
+                {isProcessingPayment && (
                   <div className="flex items-center gap-3 rounded-xl border border-[rgba(70,160,245,0.35)] bg-[#133A68]/50 p-4 text-xs text-cx-text">
                     <Spinner className="h-4 w-4" />
-                    <span>Verifying payment signature with the server...</span>
+                    <span>Processing payment and issuing your digital ticket...</span>
                   </div>
                 )}
               </div>
@@ -409,18 +397,22 @@ export function CheckoutPage() {
                     {formatCurrency(booking.subtotalAmount, booking.currency)}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-cx-secondary">
-                  <span>Convenience Fee</span>
-                  <span className="font-mono font-medium text-cx-text">
-                    {formatCurrency(booking.convenienceFee ?? 0, booking.currency)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-cx-secondary">
-                  <span>Taxes &amp; GST</span>
-                  <span className="font-mono font-medium text-cx-text">
-                    {formatCurrency(booking.taxAmount ?? 0, booking.currency)}
-                  </span>
-                </div>
+                {booking.convenienceFee > 0 && (
+                  <div className="flex items-center justify-between text-cx-secondary">
+                    <span>Convenience Fee</span>
+                    <span className="font-mono font-medium text-cx-text">
+                      {formatCurrency(booking.convenienceFee, booking.currency)}
+                    </span>
+                  </div>
+                )}
+                {booking.taxAmount > 0 && (
+                  <div className="flex items-center justify-between text-cx-secondary">
+                    <span>Taxes &amp; GST</span>
+                    <span className="font-mono font-medium text-cx-text">
+                      {formatCurrency(booking.taxAmount, booking.currency)}
+                    </span>
+                  </div>
+                )}
                 <div className="flex items-center justify-between border-t border-[rgba(255,255,255,0.07)] pt-3">
                   <span className="text-sm font-bold text-cx-text">Total Payable</span>
                   <span className="font-heading text-2xl font-bold text-cx-text">
@@ -429,33 +421,39 @@ export function CheckoutPage() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                disabled={isInitiatingPayment || isVerifyingPayment || isExpired}
-                onClick={() => void handlePayNow()}
-                className="cinema-btn-primary w-full py-3.5 text-sm"
-              >
-                {isInitiatingPayment ? (
-                  <>
-                    <Spinner className="h-4 w-4 text-white" />
-                    Preparing Razorpay...
-                  </>
-                ) : isVerifyingPayment ? (
-                  <>
-                    <Spinner className="h-4 w-4 text-white" />
-                    Confirming Booking...
-                  </>
-                ) : (
-                  <>
-                    <Lock className="h-4 w-4" />
-                    Pay {formatCurrency(booking.totalAmount, booking.currency)}
-                  </>
-                )}
-              </button>
+              <div className="space-y-2.5">
+                <button
+                  type="button"
+                  disabled={isProcessingPayment || isExpired}
+                  onClick={() => void handlePayNow('SUCCESS')}
+                  className="cinema-btn-primary w-full py-3.5 text-sm"
+                >
+                  {isProcessingPayment ? (
+                    <>
+                      <Spinner className="h-4 w-4 text-white" />
+                      Processing Payment...
+                    </>
+                  ) : (
+                    <>
+                      <Lock className="h-4 w-4" />
+                      Pay {formatCurrency(booking.totalAmount, booking.currency)}
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isProcessingPayment || isExpired}
+                  onClick={() => void handlePayNow('FAILED')}
+                  className="cinema-btn-secondary w-full py-2 text-xs text-cx-secondary"
+                >
+                  Simulate Failed Payment
+                </button>
+              </div>
 
               <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-cx-muted">
                 <CheckCircle2 className="h-3.5 w-3.5 text-cx-success" />
-                Booking confirms only after server-side signature verification.
+                Booking confirms only after server-side payment processing.
               </p>
             </aside>
           </div>

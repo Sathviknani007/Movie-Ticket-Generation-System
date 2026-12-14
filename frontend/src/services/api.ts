@@ -15,16 +15,77 @@ const api = axios.create({
 });
 
 let unauthorizedHandler: (() => void) | null = null;
+let cachedCsrfToken: string | null = null;
+let cachedCsrfHeaderName = 'X-XSRF-TOKEN';
 
 export function registerUnauthorizedHandler(handler: (() => void) | null): void {
   unauthorizedHandler = handler;
 }
 
+function readCookie(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${escaped}=([^;]*)`));
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+export async function ensureCsrfToken(forceRefresh = false): Promise<string | null> {
+  const cookieToken = readCookie('XSRF-TOKEN');
+  if (!forceRefresh && (cookieToken || cachedCsrfToken)) {
+    return cookieToken || cachedCsrfToken;
+  }
+  try {
+    const response = await api.get<
+      | { headerName?: string; token?: string }
+      | ApiEnvelope<{ headerName?: string; token?: string }>
+    >('/auth/csrf');
+    const data = unwrapData(response.data);
+    if (data?.headerName) {
+      cachedCsrfHeaderName = data.headerName;
+    }
+    if (data?.token) {
+      cachedCsrfToken = data.token;
+    }
+    return readCookie('XSRF-TOKEN') || cachedCsrfToken;
+  } catch {
+    return cookieToken || cachedCsrfToken;
+  }
+}
+
+api.interceptors.request.use(async (config) => {
+  const method = (config.method || 'get').toUpperCase();
+  const url = config.url || '';
+  const isMutating = method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE';
+  const isCsrfExempt = url.includes('/auth/login') || url.includes('/auth/register');
+
+  if (isMutating && !isCsrfExempt) {
+    const token = readCookie('XSRF-TOKEN') || (await ensureCsrfToken(true));
+    if (token) {
+      config.headers = config.headers || {};
+      config.headers[cachedCsrfHeaderName] = token;
+    }
+  }
+  return config;
+});
+
 api.interceptors.response.use(
   (response: AxiosResponse) => response,
-  (error: AxiosError<ApiErrorPayload>) => {
+  async (error: AxiosError<ApiErrorPayload>) => {
     const status = error.response?.status;
-    const requestUrl = error.config?.url || '';
+    const originalConfig = error.config as (typeof error.config & { _csrfRetried?: boolean }) | undefined;
+    const requestUrl = originalConfig?.url || '';
+    const method = (originalConfig?.method || 'get').toUpperCase();
+    const isMutating = method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE';
+
+    if (status === 403 && isMutating && originalConfig && !originalConfig._csrfRetried) {
+      originalConfig._csrfRetried = true;
+      const freshToken = await ensureCsrfToken(true);
+      if (freshToken) {
+        originalConfig.headers = originalConfig.headers || {};
+        originalConfig.headers[cachedCsrfHeaderName] = freshToken;
+        return api(originalConfig);
+      }
+    }
 
     const isAuthProbe =
       requestUrl.includes('/auth/me') ||
@@ -51,7 +112,10 @@ export function unwrapData<T>(payload: T | ApiEnvelope<T>): T {
   return payload as T;
 }
 
-export function extractApiError(error: unknown, fallback = 'Something went wrong. Please try again.'): ApiErrorPayload {
+export function extractApiError(
+  error: unknown,
+  fallback = 'Something went wrong. Please try again.',
+): ApiErrorPayload {
   if (axios.isAxiosError(error)) {
     if (!error.response) {
       return {
@@ -67,7 +131,7 @@ export function extractApiError(error: unknown, fallback = 'Something went wrong
 
     return {
       status: error.response.status,
-      code: data?.code,
+      code: data?.code || data?.errorCode,
       message: data?.message || data?.error || error.message || fallback,
       fieldErrors: data?.fieldErrors || data?.errors,
       timestamp: data?.timestamp,

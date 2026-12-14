@@ -58,32 +58,48 @@ export function SeatSelectionPage() {
     setError(null);
     try {
       const data = await showService.getShowSeats(showId);
-      setLayout(data);
-      setActiveShow(data);
+      let enrichedLayout = data;
+
+      if ((!data.movieId || !data.theatreId) && typeof showService?.getShowById === 'function') {
+        try {
+          const showMeta = await showService.getShowById(showId);
+          enrichedLayout = {
+            ...data,
+            movieId: data.movieId || showMeta.movieId,
+            moviePosterUrl: data.moviePosterUrl || showMeta.moviePosterUrl,
+            language: data.language || showMeta.language,
+            theatreId: data.theatreId || showMeta.theatreId,
+          };
+        } catch {
+          // Ignore optional metadata enrichment failure
+        }
+      }
+
+      setLayout(enrichedLayout);
+      setActiveShow(enrichedLayout);
 
       const availableIds = new Set(
-        data.seats.filter((s) => s.status === 'AVAILABLE').map((s) => s.id),
+        enrichedLayout.seats.filter((s) => s.status === 'AVAILABLE').map((s) => s.id),
       );
       setSelectedSeats((prev) => prev.filter((s) => availableIds.has(s.id)));
 
-      // Optionally enrich with movie metadata & sibling showtimes if services are available
-      if (data.movieId && typeof movieService?.getMovieById === 'function') {
+      if (enrichedLayout.movieId && typeof movieService?.getMovieById === 'function') {
         void movieService
-          .getMovieById(data.movieId)
+          .getMovieById(enrichedLayout.movieId)
           .then((m) => setMovieDetails(m))
           .catch(() => setMovieDetails(null));
       }
       if (
-        data.movieId &&
-        data.theatreId &&
-        data.showDate &&
+        enrichedLayout.movieId &&
+        enrichedLayout.theatreId &&
+        enrichedLayout.showDate &&
         typeof showService?.getShows === 'function'
       ) {
         void showService
           .getShows({
-            movieId: data.movieId,
-            theatreId: data.theatreId,
-            date: data.showDate,
+            movieId: enrichedLayout.movieId,
+            theatreId: enrichedLayout.theatreId,
+            date: enrichedLayout.showDate,
           })
           .then((list) => setSiblingShows(list))
           .catch(() => setSiblingShows([]));

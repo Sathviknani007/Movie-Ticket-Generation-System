@@ -1,6 +1,7 @@
 export interface ApiErrorPayload {
   status?: number;
   code?: string;
+  errorCode?: string;
   message: string;
   fieldErrors?: Record<string, string>;
   timestamp?: string;
@@ -11,6 +12,7 @@ export interface ApiEnvelope<T> {
   success?: boolean;
   message?: string;
   data: T;
+  timestamp?: string;
 }
 
 export interface PaginatedResponse<T> {
@@ -26,6 +28,7 @@ export interface Customer {
   id: string;
   fullName: string;
   email: string;
+  role?: string;
   phone?: string;
   preferredCity?: string;
   preferredArea?: string;
@@ -46,7 +49,7 @@ export interface RegisterRequest {
 
 export interface UpdateProfileRequest {
   fullName: string;
-  email: string;
+  email?: string;
   phone?: string;
   preferredCity?: string;
   preferredArea?: string;
@@ -89,8 +92,16 @@ export interface Movie {
   language?: string;
   languages?: string[];
   formats?: string[];
-  status?: MovieCategoryStatus;
+  status?: MovieCategoryStatus | string;
   cast?: CastMember[];
+}
+
+export interface Screen {
+  id: string;
+  name: string;
+  format?: string;
+  soundSystem?: string;
+  totalSeats?: number;
 }
 
 export interface Theatre {
@@ -106,14 +117,6 @@ export interface Theatre {
   facilities?: string[];
   screenCount?: number;
   screens?: Screen[];
-}
-
-export interface Screen {
-  id: string;
-  name: string;
-  format?: string;
-  soundSystem?: string;
-  totalSeats?: number;
 }
 
 export interface Show {
@@ -140,7 +143,7 @@ export interface Show {
   maxPrice?: number;
   currency?: string;
   availableSeatsCount?: number;
-  status?: 'SCHEDULED' | 'HOUSEFULL' | 'CANCELLED' | 'COMPLETED';
+  status?: 'ACTIVE' | 'SCHEDULED' | 'HOUSEFULL' | 'CANCELLED' | 'COMPLETED';
 }
 
 export type SeatStatus = 'AVAILABLE' | 'SELECTED' | 'BOOKED' | 'RESERVED' | 'BLOCKED';
@@ -183,6 +186,7 @@ export interface ShowSeatLayout {
 }
 
 export type BookingStatus =
+  | 'PENDING'
   | 'PENDING_PAYMENT'
   | 'CONFIRMED'
   | 'CANCELLED'
@@ -191,6 +195,7 @@ export type BookingStatus =
 
 export type PaymentStatus =
   | 'PENDING'
+  | 'SUCCESS'
   | 'CAPTURED'
   | 'FAILED'
   | 'REFUND_INITIATED'
@@ -232,47 +237,65 @@ export interface Booking {
   currency: string;
   status: BookingStatus;
   paymentStatus: PaymentStatus;
+  refundStatus?: string;
   ticketId?: string;
+  ticketCode?: string;
   cancellable?: boolean;
   cancellationDeadline?: string;
   expiresAt?: string;
   createdAt: string;
 }
 
-export interface CreatePaymentOrderRequest {
+export type MockPaymentMethod = 'MOCK_UPI' | 'MOCK_CARD' | 'MOCK_NETBANKING';
+export type MockPaymentOutcome = 'SUCCESS' | 'FAILED';
+
+export interface InitiatePaymentRequest {
   bookingId: string;
 }
 
-export interface PaymentOrderResponse {
-  orderId?: string;
-  razorpayOrderId: string;
-  razorpayKeyId: string;
-  amount: number; // in smallest unit (paise) or major unit as specified by backend
-  amountInPaise?: number;
+export interface InitiatePaymentResponse {
+  paymentId: string;
+  bookingId: string;
+  bookingReference?: string;
+  transactionReference: string;
+  amount: number;
   currency: string;
-  bookingId: string;
-  description?: string;
-  prefill?: {
-    name?: string;
-    email?: string;
-    contact?: string;
-  };
+  status: PaymentStatus;
+  availablePaymentOptions: MockPaymentMethod[];
+  notice?: string;
 }
 
-export interface VerifyPaymentRequest {
-  bookingId: string;
-  razorpayOrderId: string;
-  razorpayPaymentId: string;
-  razorpaySignature: string;
+export interface ProcessPaymentRequest {
+  outcome: MockPaymentOutcome;
+  paymentMethod: MockPaymentMethod;
+  failureReason?: string;
 }
 
-export interface VerifyPaymentResponse {
-  verified: boolean;
+export interface ProcessPaymentResponse {
+  paymentId: string;
   bookingId: string;
-  bookingStatus: BookingStatus;
+  bookingReference?: string;
+  transactionReference: string;
+  amount: number;
+  currency: string;
   paymentStatus: PaymentStatus;
+  bookingStatus: BookingStatus;
   ticketId?: string;
+  ticketCode?: string;
   message?: string;
+}
+
+export interface PaymentDetailsResponse {
+  paymentId: string;
+  bookingId: string;
+  transactionReference: string;
+  amount: number;
+  currency: string;
+  status: PaymentStatus;
+  paymentMethod?: MockPaymentMethod;
+  refundStatus?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface Ticket {
@@ -293,7 +316,7 @@ export interface Ticket {
   seatNumbers: string[];
   amountPaid: number;
   currency: string;
-  bookingStatus: BookingStatus;
+  bookingStatus: BookingStatus | string;
   paymentStatus?: PaymentStatus;
   qrCodeImageBase64?: string;
   qrCodeUrl?: string;

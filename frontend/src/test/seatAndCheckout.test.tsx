@@ -13,7 +13,6 @@ import { authService } from '../services/authService';
 import { showService } from '../services/showService';
 import { bookingService } from '../services/bookingService';
 import { paymentService } from '../services/paymentService';
-import { openRazorpayCheckout } from '../utils/razorpay';
 
 vi.mock('../services/authService', () => ({
   authService: {
@@ -45,13 +44,10 @@ vi.mock('../services/bookingService', () => ({
 
 vi.mock('../services/paymentService', () => ({
   paymentService: {
-    createPaymentOrder: vi.fn(),
-    verifyPayment: vi.fn(),
+    initiatePayment: vi.fn(),
+    processPayment: vi.fn(),
+    getPayment: vi.fn(),
   },
-}));
-
-vi.mock('../utils/razorpay', () => ({
-  openRazorpayCheckout: vi.fn(),
 }));
 
 describe('Seat Selection, Checkout & Confirmation', () => {
@@ -120,7 +116,7 @@ describe('Seat Selection, Checkout & Confirmation', () => {
     expect(screen.getByText('₹650')).toBeInTheDocument();
   });
 
-  it('opens Razorpay checkout, verifies payment on backend, and only confirms on CONFIRMED status', async () => {
+  it('initiates and processes mock payment on backend, and only confirms on CONFIRMED status', async () => {
     vi.mocked(bookingService.getBookingById)
       .mockResolvedValueOnce({
         id: 'bkg-1',
@@ -134,11 +130,11 @@ describe('Seat Selection, Checkout & Confirmation', () => {
         startTime: '19:30',
         seats: [{ seatId: 's-a5', seatNumber: 'A5', category: 'Silver', price: 200 }],
         subtotalAmount: 200,
-        convenienceFee: 30,
-        taxAmount: 10,
-        totalAmount: 240,
+        convenienceFee: 0,
+        taxAmount: 0,
+        totalAmount: 200,
         currency: 'INR',
-        status: 'PENDING_PAYMENT',
+        status: 'PENDING',
         paymentStatus: 'PENDING',
         createdAt: '2026-12-14T10:00:00Z',
       })
@@ -154,12 +150,12 @@ describe('Seat Selection, Checkout & Confirmation', () => {
         startTime: '19:30',
         seats: [{ seatId: 's-a5', seatNumber: 'A5', category: 'Silver', price: 200 }],
         subtotalAmount: 200,
-        convenienceFee: 30,
-        taxAmount: 10,
-        totalAmount: 240,
+        convenienceFee: 0,
+        taxAmount: 0,
+        totalAmount: 200,
         currency: 'INR',
         status: 'CONFIRMED',
-        paymentStatus: 'CAPTURED',
+        paymentStatus: 'SUCCESS',
         ticketId: 'tkt-1',
         createdAt: '2026-12-14T10:00:00Z',
       })
@@ -175,39 +171,36 @@ describe('Seat Selection, Checkout & Confirmation', () => {
         startTime: '19:30',
         seats: [{ seatId: 's-a5', seatNumber: 'A5', category: 'Silver', price: 200 }],
         subtotalAmount: 200,
-        convenienceFee: 30,
-        taxAmount: 10,
-        totalAmount: 240,
+        convenienceFee: 0,
+        taxAmount: 0,
+        totalAmount: 200,
         currency: 'INR',
         status: 'CONFIRMED',
-        paymentStatus: 'CAPTURED',
+        paymentStatus: 'SUCCESS',
         ticketId: 'tkt-1',
         createdAt: '2026-12-14T10:00:00Z',
       });
 
-    vi.mocked(paymentService.createPaymentOrder).mockResolvedValueOnce({
-      razorpayOrderId: 'order_123',
-      razorpayKeyId: 'rzp_test_123',
-      amount: 24000,
+    vi.mocked(paymentService.initiatePayment).mockResolvedValueOnce({
+      paymentId: 'pay-1',
+      bookingId: 'bkg-1',
+      transactionReference: 'MOCK-TXN-123',
+      amount: 200,
       currency: 'INR',
-      bookingId: 'bkg-1',
+      status: 'PENDING',
+      availablePaymentOptions: ['MOCK_UPI', 'MOCK_CARD', 'MOCK_NETBANKING'],
     });
 
-    vi.mocked(openRazorpayCheckout).mockImplementationOnce(async (options) => {
-      options.handler({
-        razorpay_order_id: 'order_123',
-        razorpay_payment_id: 'pay_456',
-        razorpay_signature: 'sig_789',
-      });
-      return { open: vi.fn(), on: vi.fn() };
-    });
-
-    vi.mocked(paymentService.verifyPayment).mockResolvedValueOnce({
-      verified: true,
+    vi.mocked(paymentService.processPayment).mockResolvedValueOnce({
+      paymentId: 'pay-1',
       bookingId: 'bkg-1',
+      transactionReference: 'MOCK-TXN-123',
+      amount: 200,
+      currency: 'INR',
+      paymentStatus: 'SUCCESS',
       bookingStatus: 'CONFIRMED',
-      paymentStatus: 'CAPTURED',
       ticketId: 'tkt-1',
+      ticketCode: 'TKT-1001',
     });
 
     const user = userEvent.setup();
@@ -231,15 +224,14 @@ describe('Seat Selection, Checkout & Confirmation', () => {
       </MemoryRouter>,
     );
 
-    const payButton = await screen.findByRole('button', { name: /pay ₹240/i });
+    const payButton = await screen.findByRole('button', { name: /pay ₹200/i });
     await user.click(payButton);
 
     await waitFor(() => {
-      expect(paymentService.verifyPayment).toHaveBeenCalledWith({
-        bookingId: 'bkg-1',
-        razorpayOrderId: 'order_123',
-        razorpayPaymentId: 'pay_456',
-        razorpaySignature: 'sig_789',
+      expect(paymentService.initiatePayment).toHaveBeenCalledWith({ bookingId: 'bkg-1' });
+      expect(paymentService.processPayment).toHaveBeenCalledWith('pay-1', {
+        outcome: 'SUCCESS',
+        paymentMethod: 'MOCK_UPI',
       });
     });
 

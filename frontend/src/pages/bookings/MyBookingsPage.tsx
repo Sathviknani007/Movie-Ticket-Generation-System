@@ -221,7 +221,7 @@ export function MyBookingsPage() {
                           className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
                             booking.status === 'CONFIRMED'
                               ? 'border-[rgba(54,201,143,0.4)] bg-[rgba(54,201,143,0.12)] text-cx-success'
-                              : booking.status === 'PENDING_PAYMENT'
+                              : booking.status === 'PENDING' || booking.status === 'PENDING_PAYMENT'
                                 ? 'border-[rgba(243,182,77,0.4)] bg-[rgba(243,182,77,0.12)] text-cx-warning'
                                 : 'border-[rgba(240,106,117,0.4)] bg-[rgba(240,106,117,0.12)] text-cx-error'
                           }`}
@@ -302,7 +302,7 @@ export function MyBookingsPage() {
                       </>
                     )}
 
-                    {booking.status === 'PENDING_PAYMENT' && (
+                    {(booking.status === 'PENDING' || booking.status === 'PENDING_PAYMENT') && (
                       <Link
                         to={`/checkout?bookingId=${encodeURIComponent(booking.id)}`}
                         className="cinema-btn-primary px-3.5 py-1.5 text-xs"

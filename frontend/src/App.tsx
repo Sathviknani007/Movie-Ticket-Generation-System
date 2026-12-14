@@ -30,8 +30,9 @@ export function AppRoutes() {
         <Route path="/register" element={<RegisterPage />} />
       </Route>
 
-      {/* Public Ticket Verification Route */}
+      {/* Public Ticket Verification Routes */}
       <Route path="/verify/:token" element={<TicketVerificationPage />} />
+      <Route path="/tickets/verify/:token" element={<TicketVerificationPage />} />
 
       {/* Protected Customer Routes */}
       <Route element={<ProtectedRoute />}>

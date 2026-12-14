@@ -201,7 +201,7 @@ export function BookingDetailsPage() {
                 </>
               )}
 
-              {booking.status === 'PENDING_PAYMENT' && (
+              {(booking.status === 'PENDING' || booking.status === 'PENDING_PAYMENT') && (
                 <Link
                   to={`/checkout?bookingId=${encodeURIComponent(booking.id)}`}
                   className="cinema-btn-primary"
